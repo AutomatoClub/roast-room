@@ -1,0 +1,4 @@
+interface:
+  display_name: "Roastroom"
+  short_description: "Debate business decisions with an advisor council"
+  default_prompt: "Use $roastroom to debate my business decision and save a scored report."

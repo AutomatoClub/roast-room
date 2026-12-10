@@ -1,3 +1,7 @@
+@font-face { font-family: Montserrat; src: url('/brand/fonts/Montserrat-Regular.ttf') format('truetype'); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: Montserrat; src: url('/brand/fonts/Montserrat-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: Montserrat; src: url('/brand/fonts/Montserrat-Bold.ttf') format('truetype'); font-weight: 700 900; font-display: swap; }
+
 /* AI Automation Society. Brand guidelines v1 (Oct 2026): Montserrat only, dark blue grounds,
    black and white lead, AIS Blue #37bdf8 as the accent only, no blue fills or gradients. */
 :root {

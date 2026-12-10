@@ -7,7 +7,8 @@ import { startCouncil, getSession, subscribe, listSaved, loadSaved, MODELS } fro
 import { usage } from "./lib/anthropic.mjs";
 import * as watch from "./lib/watch.mjs";
 
-const PORT = Number(process.env.PORT) || 4730;
+const PORT = process.env.PORT === undefined ? 4730 : Number(process.env.PORT);
+if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) throw new Error("PORT must be an integer from 0 to 65535");
 const PUBLIC = path.join(APP_ROOT, "public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".json": "application/json", ".ttf": "font/ttf", ".txt": "text/plain; charset=utf-8" };
 
@@ -41,7 +42,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === "/api/usage") return send(res, 200, usage);
     if (p === "/api/council" && req.method === "POST") {
-      if (RUNNER !== "api") return send(res, 403, { error: "This room is a viewer. Run /roast-room in Claude Code, or set COUNCIL_RUNNER=api in .env." });
+      if (RUNNER !== "api") return send(res, 403, { error: "This room is a viewer. Run $roastroom in Codex or /roast-room in Claude Code." });
       if (running && getSession(running)?.status === "running") return send(res, 409, { error: "A council is already in session. Wait for its verdict." });
       const { prompt, mode } = await readJson(req);
       if (!prompt || prompt.trim().length < 10) return send(res, 400, { error: "Give the council a real decision (at least a sentence)." });
@@ -80,4 +81,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, "127.0.0.1", () => console.log(`Roast Room on http://localhost:${PORT} (${RUNNER === "api" ? "viewer + API runner" : "viewer: run /roast-room in Claude Code"})`));
+server.listen(PORT, "127.0.0.1", () => console.log(`Roast Room on http://localhost:${server.address().port} (${RUNNER === "api" ? "viewer + API runner" : "viewer: run $roastroom in Codex or /roast-room in Claude Code"})`));

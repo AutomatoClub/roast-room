@@ -1,4 +1,5 @@
-.env
+.env*
+!.env.example
 node_modules/
 .DS_Store
 
@@ -8,4 +9,10 @@ build/
 # your councils stay on your machine; the examples ship with the repo
 sessions/*
 !sessions/.gitkeep
-!sessions/*example*/
+!sessions/2026-10-09-example-take-the-seed/
+!sessions/2026-10-10-example-first-sales-hire/
+!sessions/2026-10-10-example-raise-coaching-price/
+
+# Local test and export artifacts
+coverage/
+test-results/

@@ -8,7 +8,7 @@
 //   verdict.json  -> the verdict
 import fs from "node:fs";
 import path from "node:path";
-import { SEATS, byKey, parseCard, checkQuotes, loadRoster, defaultBoard, seatIn } from "./seats.mjs";
+import { SEATS, byKey, parseCard, checkQuotes, loadRoster, defaultBoard, seatIn, cardErrors } from "./seats.mjs";
 import { SESSIONS_DIR } from "./env.mjs";
 import { optionScores, finalNumbers, verdictSeats, DISCLAIMER } from "./council.mjs";
 
@@ -89,19 +89,21 @@ function startRound(x, r, label, at) {
 }
 
 /** Emit the cards in a round file that have not been emitted yet. Returns true once the round is complete. */
-function readRound(x, r, force) {
+function readRound(x, r) {
   const st = x.st;
   const md = readText(path.join(x.dir, `round-${r}.md`));
   if (!md) return false;
   for (const c of splitCards(md)) {
     if (!st.seats.includes(c.key) || st.cards[r][c.key]) continue;
     const parsed = parseCard(c.text, st.options.map((o) => o.id));
+    // A partially written card is retried on the next scan, never cached as complete.
+    if (cardErrors(parsed, st.options.map((o) => o.id), r).length) continue;
     const quotes = checkQuotes(c.key, c.text);
     st.cards[r][c.key] = { text: c.text, parsed, quotes };
     emit(x, "seat_done", { round: r, seat: c.key, text: c.text, parsed, quotes, name: byKey[c.key].name });
   }
   const have = st.seats.filter((k) => st.cards[r][k]).length;
-  if (have === st.seats.length || (force && have > 0)) {
+  if (have === st.seats.length) {
     st.scores[r] = optionScores(st, r);
     emit(x, "round_done", { round: r, scores: st.scores[r] });
     return true;
@@ -126,7 +128,7 @@ function sync(x) {
     x.step = "r1";
   }
   if (x.step === "r1") {
-    if (!readRound(x, 1, has("cruxes.json"))) return;
+    if (!readRound(x, 1)) return;
     emit(x, "phase", { phase: "cruxes", label: "The Chair is finding the fault lines", at: mtime(f("round-1.md")) });
     x.step = "cruxes";
   }
@@ -139,7 +141,7 @@ function sync(x) {
     x.step = "r2";
   }
   if (x.step === "r2") {
-    if (!readRound(x, 2, has("draft.json") || has("verdict.json"))) return;
+    if (!readRound(x, 2)) return;
     emit(x, "phase", { phase: "draft", label: "The Chair is weighing the debate", at: mtime(f("round-2.md")) });
     x.step = "draft";
   }
@@ -150,13 +152,13 @@ function sync(x) {
       emit(x, "draft", { draft: st.draft });
       startRound(x, 3, "Round 3: the vote", mtime(f("draft.json")));
       x.step = "r3";
-    } else if (has("verdict.json")) {
+    } else if (st.mode === "quick" && has("verdict.json")) {
       emit(x, "phase", { phase: "skip3", label: "Quick mode: the vote round is skipped", at: mtime(f("round-2.md")) });
       x.step = "verdict";
     } else return;
   }
   if (x.step === "r3") {
-    if (!readRound(x, 3, has("verdict.json"))) return;
+    if (!readRound(x, 3)) return;
     emit(x, "phase", { phase: "verdict", label: "The Chair is writing the verdict", at: mtime(f("round-3.md")) });
     x.step = "verdict";
   }
@@ -190,9 +192,14 @@ function load(name) {
       st: { cards: { 1: {}, 2: {}, 3: {} }, scores: {}, rounds: [] } };
     live.set(name, x);
   }
+  const touched = lastTouched(dir);
+  if (x.status === "stopped" && touched > x.stoppedTouched) x.status = "running";
   if (x.status === "running") {
     sync(x);
-    if (x.status === "running" && Date.now() - lastTouched(dir) > STALE_MS) finish(x, "stopped");
+    if (x.status === "running" && Date.now() - touched > STALE_MS) {
+      x.stoppedTouched = touched;
+      finish(x, "stopped");
+    }
   }
   return x;
 }

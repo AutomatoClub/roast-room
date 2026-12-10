@@ -169,7 +169,7 @@ export async function downloadVerdictPdf({ setup, verdict: ev, byKey, id }) {
     if (isBest) { font(7.5, "semibold", C.accent); doc.text("RECOMMENDED", bx, y + 24); }
     y += rowH + 6;
   }
-  para("Each advisor scores every option from 1 to 10, weighted by how much their area matters to this decision.", { size: 8.5, color: C.mute, gap: 0 });
+  para("Each advisor scores every option from 0 to 10, weighted by how much their area matters to this decision.", { size: 8.5, color: C.mute, gap: 0 });
 
   // Kept short on purpose: the call, the scores, the reasons, the strongest objection, and
   // the plan. The full report (conditions, amendments, every card) stays in verdict.md.
@@ -192,8 +192,8 @@ export async function downloadVerdictPdf({ setup, verdict: ev, byKey, id }) {
       let x = M;
       font(10, "semibold", C.ink); doc.text(info.name || s.key, x, y + 13); x += cols[0].w;
       font(10, "normal", C.soft); doc.text(String(s.weight ?? "-"), x + cols[1].w / 2, y + 13, { align: "center" }); x += cols[1].w;
-      for (const o of options) { font(10, "semibold", C.ink); doc.text(String(s.optionScores?.[o.id] ?? "-"), x + 20, y + 13, { align: "center" }); x += 40; }
-      if (showVote) { font(9.5, "normal", C.soft); doc.text(String(s.stance || "endorse").replace(/^./, (c) => c.toUpperCase()), x, y + 13); }
+      for (const o of options) { font(10, "semibold", C.ink); doc.text(String(s.optionScores?.[o.id] ?? "-"), x + 16, y + 13); x += 40; }
+      if (showVote) { font(9.5, "normal", C.soft); doc.text(String(s.stance || "missing").replace(/^./, (c) => c.toUpperCase()), x, y + 13); }
       y += 20; doc.setDrawColor(...C.rule); doc.line(M, y, W - M, y); y += 2;
     }
   }

@@ -95,10 +95,10 @@ export function seatIn(text) {
 // ---------- card parsing ----------
 const field = (text, label) => {
   // label at line start, or after a "·" or "|" when several fields share a line
-  const m = text.match(new RegExp(`(?:^|[·|])[ \\t]*\\**${label}\\**[ \\t]*:[ \\t]*([^\\n·]+)`, "im"));
+  const m = text.match(new RegExp(`(?:^|[·|])[ \\t]*\\**${label}\\**[ \\t]*:[ \\t]*([^\\n·|]+)`, "im"));
   return m ? m[1].replace(/\*+/g, "").trim() : "";
 };
-const num = (s) => { const m = (s || "").match(/(\d+(?:\.\d+)?)/); return m ? Number(m[1]) : null; };
+const num = (s) => { const m = (s || "").match(/^(-?\d+(?:\.\d+)?)(?=\s|\/|$)/); return m ? Number(m[1]) : null; };
 
 export function parseOptionScores(text, optionIds) {
   // the option line itself uses "·" between options, so read to end of line
@@ -107,7 +107,7 @@ export function parseOptionScores(text, optionIds) {
   const scores = {};
   for (const id of optionIds) {
     const m = line.match(new RegExp(`\\b${id}\\b\\s*[:=]?\\s*(\\d+(?:\\.\\d+)?)`));
-    if (m) scores[id] = Math.max(0, Math.min(10, Number(m[1])));
+    if (m) scores[id] = Number(m[1]);
   }
   return scores;
 }
@@ -117,8 +117,9 @@ export function parseCard(text, optionIds) {
   const ruin = (field(text, "RUIN RISK").match(/none|possible|likely/i) || [""])[0].toLowerCase();
   const disagree = field(text, "I DISAGREE MOST WITH");
   const target = seatIn(disagree.slice(0, 40));
-  const voteRaw = field(text, "VOTE");
-  const vote = /dissent/i.test(voteRaw) ? "dissent" : /amend/i.test(voteRaw) ? "amend" : /endorse/i.test(voteRaw) ? "endorse" : "";
+  const voteLine = text.match(/(?:^|[·|])[ \t]*\**VOTE\**[ \t]*:[ \t]*([^\n]+)/im)?.[1] || "";
+  const voteRaw = voteLine.split(/[·|]\s*\**[A-Z][A-Z ]*\**\s*:/i)[0].replace(/\*+/g, "").trim().toLowerCase();
+  const vote = new Map([["endorse", "endorse"], ["endorse with amendment", "amend"], ["amend", "amend"], ["dissent", "dissent"]]).get(voteRaw) || "";
   return {
     stance,
     call: field(text, "THE CALL"),
@@ -139,6 +140,25 @@ export function parseCard(text, optionIds) {
     risk: field(text, "THE RISK I SEE"),
     thisWeek: field(text, "WHAT I'D DO THIS WEEK"),
   };
+}
+
+/** Missing fields must remain missing; they are never votes or zero scores. */
+export function cardErrors(card, optionIds, round) {
+  const errors = [];
+  const inRange = (v, min, max) => Number.isFinite(v) && v >= min && v <= max;
+  for (const id of optionIds) {
+    if (!inRange(card?.optionScores?.[id], 0, 10)) errors.push(`missing/invalid option score ${id}`);
+  }
+  if (!inRange(card?.pillar, 0, 10)) errors.push("missing/invalid pillar score");
+  if (round === 3) {
+    if (!["endorse", "amend", "dissent"].includes(card?.vote)) errors.push("missing/invalid vote");
+    if (!inRange(card?.finalScore, 0, 10)) errors.push("missing/invalid final score");
+  } else {
+    if (!card?.stance) errors.push("missing stance");
+    if (!inRange(card?.confidence, 1, 5)) errors.push("missing/invalid confidence");
+    if (!["none", "possible", "likely"].includes(card?.ruin)) errors.push("missing/invalid ruin risk");
+  }
+  return errors;
 }
 
 loadRoster();

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { SEATS, BOARD, byKey, systemFor, parseCard, checkQuotes, defaultBoard, loadRoster } from "./seats.mjs";
+import { SEATS, BOARD, byKey, systemFor, parseCard, checkQuotes, defaultBoard, loadRoster, cardErrors } from "./seats.mjs";
 import * as ai from "./anthropic.mjs";
 import { S } from "./anthropic.mjs";
 import { SESSIONS_DIR } from "./env.mjs";
@@ -170,7 +170,8 @@ export function optionScores(st, round) {
       const w = st.weights[k].weight;
       if (typeof v === "number") { num += w * v; den += w; parts.push(`${w}x${v}`); }
     }
-    out[o.id] = { score: den ? Math.round((num / den) * 10) / 10 : null, math: den ? `(${parts.join(" + ")}) / ${den}` : "" };
+    const complete = parts.length === st.seats.length && den > 0;
+    out[o.id] = { score: complete ? Math.round((num / den) * 10) / 10 : null, math: complete ? `(${parts.join(" + ")}) / ${den}` : "" };
   }
   return out;
 }
@@ -411,6 +412,11 @@ async function run(s) {
 /** The verdict's numbers, computed from the last round's cards (shared with the folder watcher). */
 export function finalNumbers(st) {
   const last = st.rounds.at(-1);
+  if (!st.seats.length || !st.options.length || ![2, 3].includes(last)) throw new Error("Council is incomplete");
+  for (const k of st.seats) {
+    const errors = cardErrors(st.cards[last]?.[k]?.parsed, st.options.map((o) => o.id), last);
+    if (errors.length) throw new Error(`Round ${last}, ${k}: ${errors.join(", ")}`);
+  }
   const finalScores = st.scores[last] || optionScores(st, last);
   const recommended = Object.entries(finalScores).sort((a, b) => (b[1].score ?? 0) - (a[1].score ?? 0))[0][0];
   const fv = st.seats.map((k) => st.cards[last][k]?.parsed.optionScores[recommended]).filter((v) => typeof v === "number");
@@ -422,7 +428,7 @@ export function finalNumbers(st) {
     for (const k of st.seats) { const v = st.cards[3][k]?.parsed.finalScore; if (typeof v === "number") { n += v * st.weights[k].weight; d += st.weights[k].weight; } }
     return d ? Math.round((n / d) * 10) / 10 : null;
   })() : null;
-  const votes = last === 3 ? st.seats.reduce((acc, k) => { const v = st.cards[3][k]?.parsed.vote || "endorse"; acc[v] = (acc[v] || 0) + 1; return acc; }, {}) : null;
+  const votes = last === 3 ? st.seats.reduce((acc, k) => { const v = st.cards[3][k].parsed.vote; acc[v] = (acc[v] || 0) + 1; return acc; }, {}) : null;
   return { last, finalScores, recommended, spreadF, confidence, support, votes };
 }
 
@@ -441,7 +447,7 @@ export function verdictSeats(st, last) {
 export function save(s) {
   try {
     const st = s.state || {};
-    const dir = path.join(SESSIONS_DIR, `${s.id.slice(0, 10)}-${slugify(st.title || s.prompt)}`);
+    const dir = s.dir || path.join(SESSIONS_DIR, `${s.id}-${slugify(st.title || s.prompt)}`);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "events.json"), JSON.stringify({ id: s.id, prompt: s.prompt, mode: s.mode, status: s.status, title: st.title, events: s.events }, null, 1));
     if (st.options) {
