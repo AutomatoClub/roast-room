@@ -1,6 +1,6 @@
 # Seats
 
-`roster.json` (one folder up) is the source of truth: every seat, its key, pillar, question, and scorecard dimension, plus the default board and how the board is picked. The seven seats that ship with the Roast Room:
+`roster.json` (one folder up) is the source of truth: every seat, its key, pillar, question, and scorecard dimension, plus the default board and how the board is picked. The current eight-seat default board:
 
 | Seat | Agent | Pillar | Owns the question | Brain |
 |---|---|---|---|---|
@@ -11,6 +11,7 @@
 | Martell | `council-martell` | People, hiring, and founder time | Who does this, and what does it cost the founder's calendar? | `brains/dan-martell/` |
 | Wickman | `council-wickman` | Operations and scaling | Can the business run this without the founder holding it together? | `brains/gino-wickman/` |
 | Buffett | `council-buffett` | Money and capital | What does it do to cash, risk, and long-term value? | `brains/warren-buffett/` |
+| Sinek | `council-sinek` | Purpose, trust and long-term leadership | Does this serve a clear purpose, earn trust, and strengthen the organization for the long term? | `brains/simon-sinek/` |
 
 Brain paths are relative to `.claude/skills/roast-room/`. Seats added with `/newroaster` follow the same pattern: `council-<key>` and `brains/<slug>/`, listed in `roster.json`.
 
@@ -56,5 +57,7 @@ On-call seats (in `roster.json`, off the default board; the Chair recommends the
 - Elon (question the requirement, delete the step, attack the bottleneck now) against Wickman (give every process an owner and a cadence) and Buffett (keep cash, wait for the fat pitch). Elon and Graham agree on speed and split on whether a launch counts before the delivery system scales.
 - Elon's aggressive dates are for the team, not for customers or lenders; Martell and Leila own what his pace costs the people.
 - Leila Hormozi and Alex Hormozi are different seats and different people. Name them "Leila" and "Hormozi".
+
+- Sinek challenges short-term conversion or attention tactics that weaken trust, and challenges operations plans when metrics replace candid conversation. These are designed simulation tensions with Hormozi, Gary V and Wickman, not claims about the real people. He concedes on evidence of demand, cash constraints and accountable delivery.
 
 If Round 1 comes back unanimous, the Chair should be suspicious and press the seat whose pillar is most at risk in Round 2.

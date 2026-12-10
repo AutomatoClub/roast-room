@@ -1,6 +1,6 @@
 # Roastroom · AutomatoClub
 
-A local boardroom where simulated advisors debate a business decision, challenge each other, vote and produce an actionable report. Twelve advisor profiles ship with the project; the default board seats seven.
+A local boardroom where simulated advisors debate a business decision, challenge each other, vote and produce an actionable report. Thirteen advisor profiles ship with the project; the default board seats eight, including Simon Sinek.
 
 This is an MIT-licensed adaptation of [nateherkai/roast-room](https://github.com/nateherkai/roast-room), with a Codex entry point, offline tests and stricter handling of incomplete votes. The original interface, advisor material and attribution are preserved. [Original setup guide](UPSTREAM-README.md).
 
@@ -49,6 +49,7 @@ If the skill picker has not refreshed, say: **Read `.agents/skills/roastroom/SKI
 - `--seats hormozi,buffett,graham,bezos`: select specific seats.
 - `ask hormozi <question>`: one advisor, no scored council.
 - `board`: view or change the shared default board.
+- `ask sinek <question>`: consult Simon Sinek on purpose, trust and long-term leadership. [Profile and sources](docs/advisors/simon-sinek.md).
 
 The viewer makes no model calls. The council uses your Codex plan and its limits. If independent agents are unavailable, the skill can run the perspectives sequentially and says so.
 

@@ -5,7 +5,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { SESSIONS_DIR, REPO_ROOT } from "../app/lib/env.mjs";
-import { parseCard, cardErrors } from "../app/lib/seats.mjs";
+import { parseCard, cardErrors, loadRoster } from "../app/lib/seats.mjs";
 import { optionScores, finalNumbers, save } from "../app/lib/council.mjs";
 import { getLive } from "../app/lib/watch.mjs";
 import { validateSession } from "../app/scripts/validate-session.mjs";
@@ -128,7 +128,7 @@ test("loopback viewer serves examples and rejects API execution without a key", 
   const base = `http://127.0.0.1:${port}`;
   const seats = await (await fetch(`${base}/api/seats`)).json();
   assert.equal(seats.runner, "viewer");
-  assert.equal(seats.seats.length, 12);
+  assert.equal(seats.seats.length, loadRoster().length);
   assert.equal((await fetch(`${base}/api/council`, { method: "POST", body: JSON.stringify({ prompt: "Do not run a real council" }) })).status, 403);
   const sessions = await (await fetch(`${base}/api/sessions`)).json();
   assert.equal(sessions.sessions.filter((s) => s.id.includes("example")).length >= 1, true);

@@ -47,3 +47,7 @@ A new real business council has not been run as part of setup; advisor judgment 
 | Q-002 | Codex, Claude Code or optional API preference; user supplied the GitHub target instead of a provider selection. Default adaptation supports Codex and retains Claude Code. | User | Optional paid API model/account test only. |
 
 Release is source on GitHub plus a local runnable viewer. Public SaaS hosting, database/authentication, payments and new paid assets are deferred. Next substantive use: run a real decision with the user's current constraints, then validate the recommendation through actual customer evidence.
+
+## Simon Sinek addition — 10 December 2026
+
+F-002 / AC-002: added `council-sinek`, eight brain files, roster/default-board entry and four transparent portrait frames. The original seven default members remain. Shared behavior and file protocols are unchanged. See [advisor handoff](../advisors/simon-sinek.md) for sources, scope and portrait provenance. Verification: three short quotes matched their source excerpts; all 11 offline checks passed, a read-only consult exercised the new seat, and the browser showed his portrait and profile on the eight-person table.

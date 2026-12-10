@@ -23,3 +23,7 @@ Audience: a founder comparing a concrete business decision and alternatives. Out
 Retain the existing visual product and Claude Code support. Codex is the proposed convenient entry point, not a user-confirmed exclusive provider. A hosted multi-user app, authentication, payment, new advisor research, paid imagery and live API billing are deferred. User-supplied business ideas are not published as sample data. Named advisors are simulations; customer validation still requires evidence outside the council.
 
 Open questions: Q-001 and Q-002 in the [implementation plan](06-Implementation-Plan.md).
+
+## Advisor update — 10 December 2026
+
+The owner requested Simon Sinek. F-002 now includes a sourced Simon Sinek seat, available by key `sinek` and added to the default board as an eighth member. Other advisors remain available. His eight-page curated profile is explicitly smaller than the original seats’ long-form corpora. [Advisor handoff](../advisors/simon-sinek.md).
