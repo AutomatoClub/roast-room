@@ -4,7 +4,7 @@ Reviewed 10 December 2026. Scope: all 13 bundled persona directories, agent inst
 
 ## What is actually stored
 
-Each bundled persona has one agent instruction file and eight Markdown knowledge files. The checkout contains **179,086 words across these 104 knowledge files**, including **1,154 persona-local source IDs**. The same source can occur under more than one persona; these are not counts of unique or newly verified documents. Some inherited source indexes describe millions of words of upstream transcripts, but those full corpora are not the notes shipped here.
+Each bundled persona has one agent instruction file and eight Markdown knowledge files. The checkout contains **182,179 words across these 104 knowledge files**, including **1,163 persona-local source IDs**. The same source can occur under more than one persona; these are not counts of unique or newly verified documents. Some inherited source indexes describe millions of words of upstream transcripts, but those full corpora are not the notes shipped here.
 
 | File | Function | What it does not establish |
 |---|---|---|
@@ -34,9 +34,9 @@ Each bundled persona has one agent instruction file and eight Markdown knowledge
 | Sara Blakely | 16,603 | 33 | Customer experience, differentiation and trial |
 | Leila Hormozi | 19,107 | 48 | Team capability, accountability and incentives |
 | Elon Musk | 18,894 | 39 | Technical feasibility, constraints and execution speed |
-| Simon Sinek | 1,791 | 8 | Purpose, trust and stakeholder impact |
+| Simon Sinek | 4,884 | 17 | Purpose, trust and stakeholder impact |
 
-Counts are inventory metrics, not ratings of persona fidelity. Simon Sinek's 1,791-word profile is explicitly a compact starter built from eight official pages. The original profiles contain roughly 10,700–19,100 words of condensed material each. Many cite auto-captioned videos; several source indexes warn about duplicate uploads, upload dates versus event dates, or company material that is not the person's own words.
+Counts are inventory metrics, not ratings of persona fidelity. Simon Sinek was subsequently enriched from 1,791 to 4,884 words and from 8 to 17 indexed sources, including four original-host interviews and two attributable excerpts. The profile separates source notes from original council applications. The original profiles contain roughly 10,700–19,100 words of condensed material each. Many cite auto-captioned videos; several source indexes warn about duplicate uploads, upload dates versus event dates, or company material that is not the person's own words.
 
 ## How an answer is produced
 
@@ -57,7 +57,7 @@ Research selection authorizes public read-only investigation. It does not author
 
 ## What enrichment should come next
 
-- **Simon Sinek:** expand beyond short official summaries using attributable long-form discussions, dated positions and concrete limits; preserve the distinction between Sinek's own words and Team Simon articles. Add only short licensed excerpts and concise source-backed notes.
+- **Simon Sinek:** the first enrichment is complete. Future refreshes should verify frequently used claims against additional independent evidence; preserve the distinction between direct statements, editorial accounts and simulation applications. See [the enrichment record](advisors/simon-sinek.md).
 - **Gary V and technical/market claims across seats:** prioritize fresh platform documentation, prices and specifications at question time; old channel advice is especially time-sensitive.
 - **Hormozi, Martell and Leila:** distinguish autobiographical examples from measurable evidence for this company's offer, delivery workload and team. Ask for the founder's actual numbers.
 - **Buffett and Sanchez:** label seller claims, verified financial records and hypothetical scenarios separately. Do not convert headline margins, listing prices or a general investment rule into evidence about a private business.

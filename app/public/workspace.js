@@ -1,3 +1,4 @@
+import { initVoice } from './voice.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = s => document.querySelector(s);
 async function request(url, body) {
@@ -18,6 +19,8 @@ export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview
         <div class="ws-section-head"><span class="eyebrow">01 / The question</span><span id="saveState" role="status">New question</span></div>
         <label>Give it a title<input id="questionTitle" maxlength="100" minlength="3" required placeholder="Should we launch the new product?"></label>
         <label>What do you want to validate?<textarea id="questionPrompt" rows="6" maxlength="4000" minlength="10" required placeholder="Describe your decision, the options, what you already know, your constraints and what success would look like."></textarea></label>
+        <button class="ghost record-idea" type="button" id="recordIdea">● Record idea</button>
+        <p class="field-note">Or dictate your idea, review the text and get a suggested panel.</p>
         <div class="ws-modes"><label><input type="radio" name="questionMode" value="full" checked> Full <small>3 rounds</small></label><label><input type="radio" name="questionMode" value="quick"> Quick <small>2–3 rounds</small></label></div>
         <p class="field-note">Both modes use every validator you select.</p>
         <label>External research<select id="questionResearch"><option value="focused">Focused — check the decisive facts</option><option value="deep">Deep — investigate every validator’s angle</option><option value="none">None — stored knowledge and your brief</option></select></label>
@@ -27,7 +30,7 @@ export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview
         <p class="ws-error" id="questionError" role="alert"></p>
         <div class="handoff" id="questionHandoff" hidden><span class="eyebrow">Ready for Codex</span><p>Paste this into Codex with this repository open. Your selected panel is saved.</p><code id="questionCommand"></code><button class="ghost" type="button" id="copyCommand">Copy command</button><p class="field-note">Preparing does not start a run. The room will open automatically when the council starts writing its session.</p></div>
       </form>
-      <section class="validator-picker"><div class="ws-section-head"><span class="eyebrow">02 / Your validators</span><span id="selectionCount"></span></div><p class="field-note">Choose 1–9 perspectives for this question.</p><div class="picker-tools"><input type="search" id="validatorSearch" placeholder="Search name or expertise" aria-label="Search validators"><button class="ghost" type="button" id="addValidator">＋ Add</button></div><div id="validatorGrid" class="validator-grid"></div></section>
+      <section class="validator-picker"><div class="ws-section-head"><span class="eyebrow">02 / Your validators</span><span id="selectionCount"></span></div><p class="field-note">Choose 1–9 perspectives for this question.</p><button class="ghost" type="button" id="suggestValidators">Suggest validators</button><div id="panelSuggestion" class="panel-suggestion" role="status" hidden></div><div class="picker-tools"><input type="search" id="validatorSearch" placeholder="Search name or expertise" aria-label="Search validators"><button class="ghost" type="button" id="addValidator">＋ Add</button></div><div id="validatorGrid" class="validator-grid"></div></section>
     </div>`;
   document.querySelector('main').before(root);
   const dialog = document.createElement('dialog'); dialog.id = 'validatorDialog'; dialog.className = 'validator-dialog';
@@ -53,7 +56,7 @@ export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview
   function show() { root.hidden = false; document.querySelector('main').hidden = true; }
   function hide() { root.hidden = true; document.querySelector('main').hidden = false; }
   function loadQuestion(q) {
-    current = q?.id || null;
+    current = q?.id || null; $('#panelSuggestion').hidden = true;
     $('#questionTitle').value = q?.title || ''; $('#questionPrompt').value = q?.prompt || '';
     $(`input[name="questionMode"][value="${q?.mode || 'full'}"]`).checked = true;
     selected = [...(q?.seats || catalog.filter(s => s.default).map(s => s.key))];
@@ -145,6 +148,30 @@ export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview
     finally { $('#saveValidator').disabled = false; }
   };
   document.addEventListener('click', e => { if (e.target.closest('[data-open-studio]')) show(); if (e.target.closest('[data-open-library]')) openLibrary(); });
+  function applySuggestion(data) {
+    selected = [...data.seats]; renderSelection(); markDirty();
+    $('#panelSuggestion').hidden = false;
+    $('#panelSuggestion').innerHTML = `<p>${esc(data.note)}</p><ul>${data.recommendations.map(x => `<li><b>${esc(x.name)}</b> — ${esc(x.reason)}</li>`).join('')}</ul><p>Adjust any selection below. This does not start a council.</p>`;
+  }
+  $('#suggestValidators').onclick = async () => {
+    const prompt = $('#questionPrompt').value, key = current, panel = selected.join(',');
+    $('#suggestValidators').disabled = true; feedback();
+    try {
+      const data = await request('/api/recommendations', { prompt });
+      if (current !== key || $('#questionPrompt').value !== prompt || selected.join(',') !== panel) { feedback('Your question or panel changed. Request a fresh suggestion when ready.'); return; }
+      applySuggestion(data);
+    } catch (e) { feedback(e.message); }
+    finally { $('#suggestValidators').disabled = false; }
+  };
+  initVoice({ button: $('#recordIdea'), async onTranscript(text) {
+    if (text.length < 10) throw new Error('Add enough detail to describe the idea in a sentence.');
+    const existing = $('#questionPrompt').value.trim(), prompt = existing ? existing + '\n\n' + text : text;
+    if (prompt.length > 4000) throw new Error('The combined question exceeds 4,000 characters. Shorten this transcript before adding it.');
+    const data = await request('/api/recommendations', { prompt });
+    $('#questionPrompt').value = prompt;
+    if (!$('#questionTitle').value.trim()) $('#questionTitle').value = text.slice(0, 80).trim();
+    applySuggestion(data);
+  } });
   const r = await refresh(); const defaults = [...r.board.default];
   questions = (await request('/api/questions')).questions;
   $('#runQuestion').hidden = runner !== 'api' || !hasKey;

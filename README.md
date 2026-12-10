@@ -110,3 +110,9 @@ In **Validators**, open a built-in person to read the actual stored brief, frame
 Each question now chooses **Focused** or **Deep** research. Focused checks the facts most likely to change the decision; Deep explores each validator's angle, alternatives and conflicting evidence more thoroughly. **Prepare in Codex** preserves this choice. Research runs through the tool-enabled Codex/Claude workflow before opening arguments; the room displays its progress and a **Research evidence** view with links, findings and gaps. Preparation alone does not run research.
 
 The separate API runner still has no browsing tools, so researched questions must use Codex. Its optional unresearched mode is explicitly labeled. A source index, model confidence or agreement between personas is not fresh evidence or proof of customer demand. Research reports stay in ignored local sessions. Answers should lead with the recommendation, supporting evidence, uncertainty and next action.
+
+## Voice ideas and suggested validators
+
+Choose **Record idea**, start the microphone, then **Stop and transcribe**. Review the text and use it to populate the question and suggest a panel. Existing question text is preserved. You can edit the transcript, change the panel and choose research depth before saving or running. **Suggest validators** also works for typed questions. Suggestions use local topic matching and custom-profile expertise; they are editable starting points, not a guarantee of the best panel.
+
+Transcription runs locally with Whisper.cpp. Setup, alternatives, retention and current limitations: [Voice input](docs/voice-input.md). No paid transcription or LLM call is used by these two steps. Existing council execution options are unchanged.

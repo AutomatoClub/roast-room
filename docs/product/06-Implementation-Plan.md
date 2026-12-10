@@ -68,3 +68,18 @@ Verification: 17 offline tests pass, including persistence across processes/serv
 T-010 / F-010 / AC-010 / FLOW-009 / E-009: focused/deep settings, research protocol, per-seat investigation assignments, evidence schema, watcher gate and evidence view. T-011 / F-011 / AC-011 / FLOW-010: actual persona knowledge browser and audit of all 13 profiles. T-012 / F-012 / AC-012: direct-answer instructions, honest uncertainty, source index in API context and explicit rejection of research in the tool-less API runner.
 
 Validation: 23 offline tests pass; original examples still validate. Research tests cover per-seat completeness, missing and malformed evidence, partial/unavailable honesty, source reference checks, recovery and safe HTML/link rendering. No paid model calls. Persona source claims were not exhaustively reverified; selected primary sources were spot-checked, with evidence and limitations in [the audit](../persona-knowledge-audit.md). Browser checks confirmed that Deep research persists after save/reload, Simon Sinek’s eight stored files and research assignment are readable, and an unavailable-research fixture displays explicit coverage, uncertainty and next action without invented citations. No browser console errors were observed. UI fixtures were archived under ignored build/. The live quality of generated research remains unevaluated; GitHub CI is checked after publication.
+
+## Voice capture and panel suggestions — 10 December 2026
+
+| Task | Traceability | Implementation |
+|---|---|---|
+| T-013 Voice input | F-013 / AC-013 / FLOW-011 / S-005,S-007 / E-010 / NFR-013 | AudioWorklet, bounded WAV route, local Whisper adapter, transcript review, cancellation and upload fallback. |
+| T-014 Suggested panel | F-014 / AC-014 / FLOW-012 / S-005 / E-007 / NFR-014 | Topic rules, custom-expertise matching, visible reasons and editable final selection. |
+
+Decision: local Whisper.cpp with the multilingual small model. Alternatives and current published costs are recorded in [voice setup](../voice-input.md). The machine has Whisper.cpp 1.9.6 and a separately downloaded model. A generated 11-second English test sentence was transcribed correctly without microphone access or cloud calls. The browser flow and complete isolated test suite are checked before publication; final evidence is recorded below. Real microphone hardware quality, accented speech and Hebrew accuracy require user testing. A public client-facing deployment remains outside this local release.
+
+## Simon Sinek enrichment — 10 December 2026
+
+F-002 / F-011: expanded the existing eight knowledge files to 4,884 words and 17 indexed sources. All references resolve and the three retained quote anchors match the existing corpus. Read-only inspection confirmed enriched content in the knowledge reader and runtime prompt. See [advisor handoff](../advisors/simon-sinek.md). This is source enrichment and original application design, not an accuracy evaluation of generated councils.
+
+Verification completed: 26 offline tests passed using isolated session copies. The browser accepted a generated WAV, displayed the exact 11-second English transcript, automatically selected Graham/Blakely/Sinek, and preserved a manually added Buffett after save/reload. No browser console errors were observed. The microphone was not opened for automated testing. Test records remain only under ignored build/voice-verification. GitHub CI is checked after publication.

@@ -14,8 +14,9 @@ For a full custom board, include `sinek` in `--seats`. Open a fresh Claude Code 
 
 ## Source scope
 
-[Eight official pages](../../.claude/skills/roast-room/brains/simon-sinek/sources.md), including the Golden Circle, The Infinite Game, trust and purpose guidance. This is a compact curated starter profile. It does not claim complete book ingestion, hundreds of sources or equivalence to the original seats' larger corpora. Dated articles cover 2023–2024 and other pages are undated; all were checked on 10 December 2026.
+[Seventeen indexed sources](../../.claude/skills/roast-room/brains/simon-sinek/sources.md), reviewed 10 December 2026. The profile now contains 4,884 words across eight knowledge files. Nine additions include original-host interviews from Gallup, Brandeis, Steelcase and Capture Your Flag; two attributable book excerpts; and three explicitly labeled Team Simon articles. Relevant sections were inspected. No complete books or transcript archives were ingested. Source overlap is flagged, notably the Brandeis recap.
 
+The enrichment adds accountability with care, values expressed as actions, optimism without denial, strategic flexibility, competitor learning and the human consequences of metrics. It also adds five original worked cases, including a homeschooling product and client-service automation. These cases are explicitly fictional applications, not Sinek quotes, client stories or evidence about the user's businesses.
 The [agent](../../.claude/agents/council-sinek.md) reads [the brain](../../.claude/skills/roast-room/brains/simon-sinek/_hot.md). All numerical scoring, council tensions and practical applications are simulation design, not published Sinek formulas. Three short quotation anchors were checked against their exact source excerpts. Uncovered subjects are marked unknown rather than attributed to him.
 
 ## Portrait provenance
@@ -31,3 +32,7 @@ Frame prompts: edit only the base avatar's mouth to a natural open speaking shap
 ## Validation
 
 The quote checker matched all three supplied anchors with no wrong-source or missing matches. A read-only sample consult distinguished source-backed frameworks from its recommendation, weighed the stated cash constraint and supplied a concrete next action. All 11 offline tests passed. Browser verification confirmed the eight-person table, portrait and Simon Sinek profile card. No new business session is published.
+
+## Enrichment verification — 10 December 2026
+
+All eight files and the agent were updated while preserving source IDs S001–S008 and the three existing short quotation anchors. New sources are S009–S017. The source index distinguishes first-person material from editorial articles and unknown dates. The live knowledge reader loads these files without requiring a viewer restart; an already-running council may retain earlier context. No user's questions, panels or sessions were altered by this enrichment. Read-only checks cover source-reference resolution, inventory counts and inline API context.

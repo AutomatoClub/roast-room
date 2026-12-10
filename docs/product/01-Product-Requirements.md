@@ -26,7 +26,7 @@ Open questions: Q-001 and Q-002 in the [implementation plan](06-Implementation-P
 
 ## Advisor update — 10 December 2026
 
-The owner requested Simon Sinek. F-002 now includes a sourced Simon Sinek seat, available by key `sinek` and added to the default board as an eighth member. Other advisors remain available. His eight-page curated profile is explicitly smaller than the original seats’ long-form corpora. [Advisor handoff](../advisors/simon-sinek.md).
+The owner requested Simon Sinek. F-002 now includes a sourced Simon Sinek seat, available by key `sinek` and added to the default board as an eighth member. Other advisors remain available. His eight-file profile was subsequently enriched to 17 indexed sources, with distinct source notes, practical applications and limits. [Advisor handoff](../advisors/simon-sinek.md).
 
 ## The Validators workspace — 10 December 2026
 
@@ -44,3 +44,9 @@ Custom profiles are simulations. Supplied links are stored but not fetched. User
 ## Researching validators — 10 December 2026
 
 F-010 / AC-010: the owner chooses Focused or Deep research per question. Tool-enabled councils give every selected validator a relevant investigation, save current evidence and show source links, contrary evidence, gaps and next tests. F-011 / AC-011: opening a bundled persona reveals its actual stored notes, source inventory and research assignment. F-012 / AC-012: answers lead with a clear recommendation, evidence, uncertainty and action; persona style cannot override accuracy. No claim is made that additional notes or agreement between simulations proves demand. See [persona audit](../persona-knowledge-audit.md).
+
+## Voice ideas and suggested panels — 10 December 2026
+
+The owner requested recording an idea, automatic transcription and a suggested validator panel that remains editable. F-013 / AC-013: an explicit microphone action records up to three minutes; stop turns the microphone off before local transcription; the user reviews and edits the transcript before appending it to the question. Cancel discards the draft audio; existing question text is preserved. An audio-file alternative supports browsers without microphone access. F-014 / AC-014: accepting a transcript suggests up to five validators with reasons; typed questions can request the same suggestion. The user can change any seat before saving or running, and the final exact selection is preserved. The initial recommender uses local topic matching, not an LLM or an assertion of optimal expertise. Recording and suggestions do not start a council.
+
+Assumption: the initial release remains a local Mac app. The user mentioned clients, but this request does not establish a public multi-user deployment or consent to send client recordings to a cloud transcription service.

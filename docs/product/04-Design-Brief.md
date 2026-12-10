@@ -32,3 +32,9 @@ Full accessibility certification is not claimed. Verification covers keyboard-ad
 ## Research interface
 
 S-005 adds a labeled research selector, independent of the debate mode, with an explanation of effort and runtime. S-006 shows knowledge in expandable sections with readable wrapped text and bounded scrolling. The live room adds a Research phase and Research evidence dialog. Sources are explicit links; fact/inference/assumption/provided and coverage statuses are text labels. Missing evidence is visible. The interface does not claim research has begun merely because a question was prepared.
+
+## S-007 Voice idea dialog / F-013
+
+Use the existing dark surface, mint actions and native accessible dialog. Show an explicit start button, microphone permission state, a conspicuous elapsed-time counter and Stop and transcribe. The status distinguishes recording from local transcription, and confirms that the microphone is off during processing. Provide Cancel and keyboard Escape. The review textarea uses automatic text direction for multilingual input, explains possible recognition errors and gives an explicit Use transcript action. Keep model/setup details in the README; show concise setup guidance only when unavailable.
+
+F-014 extends the existing validator picker with Suggest validators and a compact reasons panel. Describe these as topic-based suggestions, without confidence percentages or claims of optimal matching. Keep all existing selection controls available.

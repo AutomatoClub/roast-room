@@ -37,3 +37,11 @@ Persistence covers saved records on this Mac, not unsaved browser drafts. Search
 FLOW-009 / F-010: Questions → External research → Focused or Deep → save/prepare → run the generated Codex command → live Research phase → per-validator dossier published → openings/debate/verdict. Research evidence opens each seat's findings, citations, contrary evidence, unknowns and next test. Unavailable browsing is recorded as unavailable, not fabricated completion. Missing/malformed research holds the session pending repair. The direct API control is disabled for research selections with explanatory copy.
 
 FLOW-010 / F-011: Validators → select a bundled persona → inspect its stored-word/source counts, research duties, eight expandable knowledge files and agent instructions. Counts are inventories, not quality scores. Custom profile information remains editable in its existing form.
+
+## FLOW-011: record an idea / F-013 / S-005,S-007
+
+Question editor → Record idea → local availability and browser check → language choice → Start recording → microphone permission → visible timer → Stop and transcribe → microphone off → local processing → editable transcript → Use transcript. Existing question text is appended to, never silently replaced. If combined text exceeds 4,000 characters, require editing; do not truncate. Permission denial, missing engine, silence, invalid input and processing failure have recovery messages. Cancel/Escape discards temporary draft audio and stops capture; hiding the page stops active recording. The audio-file path decodes locally before the same transcription step.
+
+## FLOW-012: choose a suggested panel / F-014 / S-005
+
+Use transcript or Suggest validators on a typed question → topic-based panel and visible reasons → adjust checkboxes → Save or Prepare in Codex. Accepting a transcript also supplies a draft title if empty. Suggestions are never a run action. Responses to an old question or an edited panel are not applied. Custom profiles participate through their expertise text.

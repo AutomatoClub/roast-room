@@ -1,5 +1,7 @@
 import { personaKnowledge } from "./lib/knowledge.mjs";
 import { RESEARCH_MODES } from "./lib/research.mjs";
+import { voiceStatus, transcribeAudio, MAX_AUDIO_BYTES } from './lib/voice.mjs';
+import { recommendValidators } from './lib/recommend.mjs';
 import { listQuestions, saveQuestion, saveValidator, invalid } from "./lib/workspace.mjs";
 import http from "node:http";
 import fs from "node:fs";
@@ -33,6 +35,13 @@ async function readJson(req) {
   try { return raw ? JSON.parse(raw) : {}; } catch { throw invalid("Request must be valid JSON."); }
 }
 
+async function readAudio(req) {
+  if (Number(req.headers['content-length']) > MAX_AUDIO_BYTES) throw Object.assign(new Error('Recording is too large. Limit it to three minutes.'), { status: 413 });
+  const chunks = []; let size = 0;
+  for await (const chunk of req) { size += chunk.length; if (size > MAX_AUDIO_BYTES) throw Object.assign(new Error('Recording is too large.'), { status: 413 }); chunks.push(chunk); }
+  return Buffer.concat(chunks);
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const host = req.headers.host || '';
@@ -42,8 +51,18 @@ const server = http.createServer(async (req, res) => {
     if (!['GET', 'HEAD', 'POST'].includes(req.method)) return send(res, 405, { error: 'Method not allowed.' });
     if (req.method === 'POST') {
       if ((req.headers.origin && req.headers.origin !== `http://${host}`) || req.headers['sec-fetch-site'] === 'cross-site') return send(res, 403, { error: 'Open the local app to make changes.' });
-      if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'JSON requests are required.' });
-      if (!['/api/questions', '/api/validators', '/api/council'].includes(p)) return send(res, 405, { error: 'Method not allowed.' });
+      const expected = p === '/api/transcribe' ? /^audio\/wav(?:;|$)/i : /^application\/json(?:;|$)/i;
+      if (!expected.test(req.headers['content-type'] || '')) return send(res, 415, { error: p === '/api/transcribe' ? 'A WAV recording is required.' : 'JSON requests are required.' });
+      if (!['/api/questions', '/api/validators', '/api/council', '/api/transcribe', '/api/recommendations'].includes(p)) return send(res, 405, { error: 'Method not allowed.' });
+    }
+    if (p === '/api/voice' && req.method === 'GET') return send(res, 200, await voiceStatus());
+    if (p === '/api/recommendations' && req.method === 'POST') return send(res, 200, recommendValidators((await readJson(req)).prompt, loadRoster()));
+    if (p === '/api/transcribe' && req.method === 'POST') {
+      const controller = new AbortController();
+      const abort = () => controller.abort();
+      req.once('aborted', abort); res.once('close', abort);
+      try { return send(res, 200, await transcribeAudio(await readAudio(req), url.searchParams.get('language') || 'auto', controller.signal)); }
+      finally { req.off('aborted', abort); res.off('close', abort); }
     }
     if (p === '/api/questions') {
       if (req.method === 'POST') return send(res, 200, { question: saveQuestion(await readJson(req), loadRoster()) });

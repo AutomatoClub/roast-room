@@ -122,6 +122,6 @@ test('HTTP saves and reloads panels while rejecting cross-site and malformed wri
   assert.equal((await fetch(base + '/brand/validators-symbol.svg')).status, 200);
   const knowledge = await (await fetch(base + '/api/knowledge/sinek')).json();
   assert.equal(knowledge.files.length, 8);
-  assert.equal(knowledge.sourceCount, 8);
+  assert.equal(knowledge.sourceCount, 17);
   assert.equal((await fetch(base + '/api/knowledge/no-such-key')).status, 404);
 });

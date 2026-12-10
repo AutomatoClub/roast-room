@@ -84,3 +84,15 @@ button:disabled { opacity:.5; cursor:wait; }
 .research-report a,.research-sources a { color:#80d9c1; overflow-wrap:anywhere; }
 .research-sources li { font-size:11px; line-height:1.7; margin:9px 0; }
 .research-kind { text-transform:uppercase; font-size:9px; color:#a5bab4; letter-spacing:1px; }
+
+.record-idea { margin: 8px 0 0; color: #90dfca; }
+.voice-dialog { width:min(620px, calc(100vw - 32px)); max-height:90vh; overflow:auto; }
+.voice-dialog label { display:block; font-size:12px; margin:18px 0; }
+.voice-dialog select,.voice-dialog textarea { display:block; box-sizing:border-box; width:100%; margin-top:9px; background:#0b171f; color:#e7efee; border:1px solid #2e444b; border-radius:8px; padding:12px; font:400 13px/1.6 Montserrat,Arial,sans-serif; }
+.voice-dialog select:focus-visible,.voice-dialog textarea:focus-visible { outline:2px solid #55d6be; outline-offset:2px; }
+.voice-dialog #voiceCancel { margin-top:16px; }
+.voice-clock { font:600 24px Montserrat,Arial,sans-serif; color:#ffb1a3; }
+#voiceStatus { font-size:12px; line-height:1.6; min-height:20px; }
+.panel-suggestion { border:1px solid #36504e; border-radius:10px; padding:12px; margin:12px 0; font-size:11px; line-height:1.6; }
+.panel-suggestion ul { padding-left:18px; }
+.panel-suggestion li { margin:7px 0; }
