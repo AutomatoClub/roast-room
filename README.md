@@ -102,3 +102,11 @@ A separate Anthropic API runner is included upstream. It is **optional, billable
 - [License](LICENSE), including third-party content limitations
 
 Real sessions, exported reports and secrets should stay on your machine. New session folders and `.env*` are ignored, with only the three shipped example folders allowed in Git. Ignore rules do not protect files already tracked or deliberately force-added. This repository is public; review `git status` before publishing. The server binds to `127.0.0.1`; it is not an authenticated public SaaS deployment.
+
+## Persona knowledge and external research
+
+In **Validators**, open a built-in person to read the actual stored brief, frameworks, principles, positions, voice, stories, books and source index, plus the new research assignment. [The persona audit](docs/persona-knowledge-audit.md) explains the logic, inventories every profile and identifies enrichment priorities.
+
+Each question now chooses **Focused** or **Deep** research. Focused checks the facts most likely to change the decision; Deep explores each validator's angle, alternatives and conflicting evidence more thoroughly. **Prepare in Codex** preserves this choice. Research runs through the tool-enabled Codex/Claude workflow before opening arguments; the room displays its progress and a **Research evidence** view with links, findings and gaps. Preparation alone does not run research.
+
+The separate API runner still has no browsing tools, so researched questions must use Codex. Its optional unresearched mode is explicitly labeled. A source index, model confidence or agreement between personas is not fresh evidence or proof of customer demand. Research reports stay in ignored local sessions. Answers should lead with the recommendation, supporting evidence, uncertainty and next action.

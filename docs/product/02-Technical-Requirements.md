@@ -35,3 +35,11 @@ See [schema](05-Backend-Schema.md) and [verification record](06-Implementation-P
 - NFR-010: stable custom IDs and short names keep prior round headings readable when display names are edited. Future runs use the current profile content; there is no versioned profile archive or cross-device sync.
 
 One local server should own a data directory at a time; atomic replacement prevents partial writes but does not provide multi-process edit conflict resolution. HTTP and store errors are shown to the user. UTF-8 data is retained. No npm dependencies were added.
+
+## Research workflow / F-010–F-012
+
+`config/research-lenses.json` defines all 13 built-in investigations. `research.mjs` validates dossier structure; `knowledge.mjs` exposes only known roster profiles and the eight allowed knowledge files. `GET /api/knowledge/:key` returns stored notes and metadata. Saved questions persist `researchMode` (focused/deep/none). New questions default to focused; legacy session files without researchMode remain unresearched and replay as before.
+
+NFR-011: researched file sessions wait before Round 1 until research.json covers every selected seat with a structurally valid report. Complete/partial/unavailable are coverage states, not factual verification. Sources use session-local E### IDs, HTTP(S) links without credentials, access dates and known publication dates (or null). External facts must reference existing IDs. Browser rendering escapes all text.
+
+NFR-012: public research executes in the Codex or tool-enabled Claude workflow, using available permissions. The direct API runner has no search tools and rejects focused/deep requests; its prompts now include sources.md without claiming fresh verification. Private business facts must not be sent to public searches. Research and profiles stay untracked. No new API credentials or dependencies are introduced.

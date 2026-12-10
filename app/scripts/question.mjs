@@ -1,3 +1,4 @@
+import { researchLens } from "../lib/research.mjs";
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listQuestions, validateSeats } from '../lib/workspace.mjs';
@@ -9,10 +10,11 @@ export function resolveQuestion(id) {
   const catalog = loadRoster();
   validateSeats(question.seats, catalog);
   return {
-    question,
+    question: { ...question, researchMode: question.researchMode ?? "focused" },
+    researchProtocol: ".claude/skills/roast-room/references/research.md",
     validators: question.seats.map(key => {
       const s = catalog.find(s => s.key === key);
-      return s.custom ? s : { ...s, agentPath: `.claude/agents/council-${key}.md`, brainPath: `.claude/skills/roast-room/brains/${s.slug}` };
+      return s.custom ? { ...s, researchLens: researchLens(s) } : { ...s, researchLens: researchLens(s), agentPath: `.claude/agents/council-${key}.md`, brainPath: `.claude/skills/roast-room/brains/${s.slug}` };
     }),
   };
 }

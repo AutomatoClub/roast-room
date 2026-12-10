@@ -28,3 +28,7 @@ A mint (#55d6be) checkmark and two small dots form a compact V symbol. A stacked
 Desktop: saved questions at left, decision form in the middle, searchable validator cards at right. Smaller widths collapse to two columns and then one. Selection has a checkmark and count, not color alone. Cards show existing portraits or custom initials; the room retains its animated fallback busts. Custom library editing uses a native dialog, visible labels and focus outlines. Feedback distinguishes unsaved, saved, prepared and running states.
 
 Full accessibility certification is not claimed. Verification covers keyboard-addressable form controls and browser inspection at available viewport sizes. The logo source is `app/public/brand/validators-logo.svg`; the favicon/table mark is `validators-symbol.svg`.
+
+## Research interface
+
+S-005 adds a labeled research selector, independent of the debate mode, with an explanation of effort and runtime. S-006 shows knowledge in expandable sections with readable wrapped text and bounded scrolling. The live room adds a Research phase and Research evidence dialog. Sources are explicit links; fact/inference/assumption/provided and coverage statuses are text labels. Missing evidence is visible. The interface does not claim research has begun merely because a question was prepared.

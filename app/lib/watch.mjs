@@ -1,3 +1,4 @@
+import { researchErrors } from "./research.mjs";
 // Viewer mode: /roast-room runs in Claude Code and writes its session folder as it
 // goes. This watches the sessions folder and turns those files into the same events the
 // API runner emits, so the room plays a Claude Code council live without calling any API.
@@ -74,7 +75,7 @@ function normalizeSetup(c) {
   const mode = c.mode === "quick" ? "quick" : "full";
   return {
     title: c.title || "The Validators", decision: c.decision || "", brief: c.brief || "", mode,
-    options, assumptions: c.assumptions || [], weights, questionId: c.questionId || null,
+    options, assumptions: c.assumptions || [], weights, questionId: c.questionId || null, researchMode: c.researchMode || "none",
     seats: seats.length ? [...new Set(seats)] : defaultBoard(),
   };
 }
@@ -127,9 +128,19 @@ function sync(x) {
     x.title = st.title;
     x.mode = st.mode;
     emit(x, "phase", { phase: "setup", label: "The Chair is reading your question", at: mtime(f("council.json")) });
-    emit(x, "setup", { title: st.title, decision: st.decision, brief: st.brief, options: st.options, assumptions: st.assumptions, weights: st.weights, seats: st.seats, mode: st.mode });
-    startRound(x, 1, "Round 1: opening positions", mtime(f("council.json")));
-    x.step = "r1";
+    emit(x, "setup", { title: st.title, decision: st.decision, brief: st.brief, options: st.options, assumptions: st.assumptions, weights: st.weights, seats: st.seats, mode: st.mode, researchMode: st.researchMode, questionId: st.questionId });
+    x.step = "research";
+    if (st.researchMode !== 'none') emit(x, 'phase', { phase: 'research', label: 'The validators are researching the decision', at: mtime(f('council.json')) });
+  }
+  if (x.step === 'research') {
+    if (st.researchMode !== 'none') {
+      const report = readJson(f('research.json'));
+      if (researchErrors(report, st.seats, st.researchMode).length) return;
+      st.research = report;
+      emit(x, 'research', { research: report });
+    }
+    startRound(x, 1, "Round 1: opening positions", mtime(f(st.research ? 'research.json' : 'council.json')));
+    x.step = 'r1';
   }
   if (x.step === "r1") {
     if (!readRound(x, 1)) return;

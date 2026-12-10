@@ -16,6 +16,7 @@
     </div>
     <ol class="stepper" id="stepper" aria-label="Council progress">
       <li data-step="setup">Brief</li>
+      <li data-step="research">Research</li>
       <li data-step="round1">Openings</li>
       <li data-step="cruxes">Fault lines</li>
       <li data-step="round2">Debate</li>
@@ -27,6 +28,7 @@
       <button class="ghost" type="button" data-open-studio>Questions</button>
       <button class="ghost" type="button" data-open-library>Validators</button>
       <button class="ghost" id="guideBtn" type="button">How it works</button>
+      <button class="ghost" id="researchBtn" type="button" hidden>Research evidence</button>
       <button class="ghost" id="historyBtn" type="button">Past sessions</button>
       <button class="ghost" id="newBtn" type="button" hidden>New question</button>
     </div>
@@ -126,6 +128,11 @@
 
   <dialog id="guideDialog" class="card-dialog">
     <div id="guideBody"></div>
+    <form method="dialog"><button class="ghost">Close</button></form>
+  </dialog>
+
+  <dialog id="researchDialog" class="card-dialog">
+    <h3>Research evidence</h3><div id="researchBody"></div>
     <form method="dialog"><button class="ghost">Close</button></form>
   </dialog>
 

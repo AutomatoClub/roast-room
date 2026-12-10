@@ -1,3 +1,4 @@
+import { researchErrors, RESEARCH_MODES } from "../lib/research.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -21,6 +22,11 @@ export function validateSession(dir, through) {
     if (!byKey[seat]) errors.push(`council.json: unknown seat ${seat}`);
     const w = c.weights?.[seat]?.weight;
     if (!Number.isInteger(w) || w < 1 || w > 3) errors.push(`council.json: ${seat} needs an integer weight from 1 to 3`);
+  }
+  if (c.researchMode && !RESEARCH_MODES.includes(c.researchMode)) errors.push('council.json: invalid researchMode');
+  if (['focused', 'deep'].includes(c.researchMode)) {
+    const research = read('research.json', true);
+    if (research) errors.push(...researchErrors(research, seats, c.researchMode));
   }
   const options = Array.isArray(c.options) ? c.options : [];
   const ids = options.map((o) => o?.id);

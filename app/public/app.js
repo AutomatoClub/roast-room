@@ -1,3 +1,4 @@
+import { renderResearch } from "./research-view.js";
 import { initWorkspace } from "./workspace.js";
 import { downloadVerdictPdf } from "./pdf.js";
 
@@ -264,6 +265,7 @@ function bindUI() {
   $("#feed").addEventListener("click", (e) => { const c = e.target.closest(".feed-card"); if (c) openCard(c.dataset.seat, Number(c.dataset.round)); });
   $("#waitHistory").addEventListener("click", openHistory);
   $("#waitGuide").addEventListener("click", openGuide);
+  $("#researchBtn").addEventListener("click", () => $("#researchDialog").showModal());
   $("#guideBtn").addEventListener("click", openGuide);
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-copy-example]")) {
@@ -333,6 +335,8 @@ function reset() {
   Object.assign(state, { session: null, options: [], weights: {}, active: [], round: 0, cards: { 1: {}, 2: {}, 3: {} }, replaying: false, verdict: null, links: [], speaking: null, setup: null, wait: null });
   hideWait();
   $("#stage").classList.remove("live");
+  $("#researchBtn").hidden = true;
+  $("#researchBody").textContent = "";
   $("#topic").hidden = true;
   $("#composer").hidden = true;
   $("#waiting").hidden = false;
@@ -384,8 +388,8 @@ function attach(id) {
 }
 
 // ------------------------------------------------------------- event handling
-const STEP_OF = { setup: "setup", round1: "round1", cruxes: "cruxes", round2: "round2", draft: "round3", round3: "round3", skip3: "round3", verdict: "verdict" };
-const ORDER = ["setup", "round1", "cruxes", "round2", "round3", "verdict"];
+const STEP_OF = { setup: "setup", research: "research", round1: "round1", cruxes: "cruxes", round2: "round2", draft: "round3", round3: "round3", skip3: "round3", verdict: "verdict" };
+const ORDER = ["setup", "research", "round1", "cruxes", "round2", "round3", "verdict"];
 
 function setStep(step) {
   const idx = ORDER.indexOf(step);
@@ -402,7 +406,7 @@ async function handle(ev) {
       state.wait = { phase: ev.phase, at: ev.at || Date.now() };
       setStep(STEP_OF[ev.phase] || "setup");
       feedPhase(ev.label);
-      const thinking = ["setup", "cruxes", "draft", "verdict"].includes(ev.phase);
+      const thinking = ["setup", "research", "cruxes", "draft", "verdict"].includes(ev.phase);
       if (thinking || ev.phase === "skip3") {
         chairSays(ev.label.replace(/^The Chair is /, "").replace(/^./, (c) => c.toUpperCase()), { dots: thinking });
         await player.sleep(1400);
@@ -410,6 +414,11 @@ async function handle(ev) {
       break;
     }
     case "setup": state.setup = ev; await onSetup(ev); await player.sleep(1800); break;
+    case "research":
+      $('#researchBody').innerHTML = renderResearch(ev.research, state.byKey);
+      $('#researchBtn').hidden = false;
+      feedPhase(`Research: ${ev.research.status} coverage — open Research evidence for sources and gaps`);
+      break;
     case "round_start": onRoundStart(ev.round); break;
     case "seat_start": $(`#seat-${ev.seat}`)?.classList.add("thinking"); break;
     case "seat_done": await onSeatDone(ev); break;
@@ -811,6 +820,7 @@ const SAME_TIME = "Your AI workspace prepares the advisor cards. Their lines pla
 function waitCopy(phase) {
   const n = state.setup?.mode === "quick" ? 2 : 3;
   return {
+    research: ["Researching the decision", "The validators are checking current evidence.", "Each perspective investigates its own questions and records sources, conflicting evidence and gaps."],
     setup: ["Setting the table", "The Chair is seating the council.", ""],
     round1: ["Round 1 of " + n, "The advisors are writing their opening positions.", SAME_TIME],
     round2: ["Round 2 of " + n, "The advisors are reading each other's openings and firing back.", SAME_TIME],

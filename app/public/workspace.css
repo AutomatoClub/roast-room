@@ -69,3 +69,18 @@ button:disabled { opacity:.5; cursor:wait; }
 
 .nameplate { max-width:160px; }
 .nameplate b,.nameplate small { overflow:hidden; text-overflow:ellipsis; }
+
+.workspace select { display:block; width:100%; margin-top:9px; background:#0b171f; color:#e7efee; border:1px solid #2e444b; border-radius:8px; padding:12px; font:400 12px Montserrat,Arial,sans-serif; }
+.workspace select:focus-visible { outline:2px solid #55d6be; outline-offset:2px; }
+.knowledge-view { margin-top:25px; }
+.knowledge-view h3 { font-size:14px; margin-top:24px; }
+.knowledge-view li { font-size:12px; line-height:1.6; margin-bottom:8px; }
+.knowledge-view details { border-top:1px solid #36504e; padding:12px 0; }
+.knowledge-view summary { cursor:pointer; font-size:12px; color:#90dfca; }
+.knowledge-view pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:400px; overflow:auto; font:12px/1.7 Montserrat,Arial,sans-serif; color:#bdcece; }
+.research-report { padding:18px 0; border-top:1px solid #36504e; }
+.research-report h4 { margin:0 0 8px; }
+.research-report p,.research-report li { font-size:12px; line-height:1.7; }
+.research-report a,.research-sources a { color:#80d9c1; overflow-wrap:anywhere; }
+.research-sources li { font-size:11px; line-height:1.7; margin:9px 0; }
+.research-kind { text-transform:uppercase; font-size:9px; color:#a5bab4; letter-spacing:1px; }

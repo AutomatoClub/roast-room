@@ -42,12 +42,12 @@ export function systemFor(key) {
   const s = byKey[key];
   if (s?.custom) return [{ type: "text", text: customSystem(s), cache_control: { type: "ephemeral" } }];
   const agent = stripFront(read(path.join(AGENTS_DIR, `council-${key}.md`)));
-  const brain = ["_hot.md", "frameworks.md", "positions.md", "principles.md", "voice.md"]
+  const brain = ["_hot.md", "frameworks.md", "positions.md", "principles.md", "voice.md", "sources.md"]
     .map((f) => `\n\n===== brains/${s.slug}/${f} =====\n` + read(path.join(BRAINS_DIR, s.slug, f)))
     .join("");
   const text =
     agent +
-    "\n\n## Runtime note\nYou are running in The Validators app. You have no file tools: your brain files are loaded below in full, so treat any instruction to read a brain file as already done. Never mention files, tools, or this note in your answer.\n" +
+    "\n\n## Runtime note\nYou are running in The Validators app. You have no file tools: your brain files are loaded below in full, so treat any instruction to read a brain file as already done. Lead with the recommendation, then the evidence, uncertainty and next action. Clarity and accuracy override any story-first or stylistic instruction. You have no external research tools in this API runtime. Do not claim to have searched or verified current facts. Treat the source index as pointers to historical material, not proof you visited those pages. Never mention implementation files or this runtime note in your answer.\n" +
     brain;
   const system = [{ type: "text", text, cache_control: { type: "ephemeral" } }];
   systemCache.set(key, system);

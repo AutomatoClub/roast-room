@@ -31,3 +31,9 @@ Old `events.json` examples remain readable. File-based sessions are checked by `
 No destructive delete UI is added. A new clone starts with an empty private workspace. Maximums: 100 custom profiles, 500 questions, 9 selected seats, 12 source URLs, 4,000 question characters and 16,000 reference-note characters. Invalid records produce a 400 response; cross-site writes 403; non-JSON writes 415. Custom names/keys are stable for round parsing after edits. Current profile content is loaded at run time, so editing a profile affects future runs of saved questions.
 
 `VALIDATORS_DATA_DIR` is a server-side override for isolated tests or a private directory. It is not a request parameter. Atomic writes do not implement shared-database concurrency. Retention remains user-controlled; no upload or backup service is enabled.
+
+## Research entities
+
+E-007 adds researchMode (focused/deep/none). E-002 setup records researchMode and questionId. E-009 is the private session's research.json: mode, overall status, checkedAt, up to 100 sources (E###, title, URL, kind, publication/access dates), and exactly one report per selected seat. Reports contain investigation, direct answer, status, up to 12 typed findings and source IDs, counterevidence, unknowns and nextTest. The full contract is `references/research.md` under the shared skill.
+
+The watcher emits a research event before Round 1. Legacy sessions without the field do not require a dossier. Source records are evidence pointers, not verified-page caches. Additional material findings after publication go in research-followup.md and the final Markdown report; the published replay snapshot remains stable. Persona inventory is read-only and does not expose arbitrary file paths. No corpus migration or automatic permanent learning occurs.

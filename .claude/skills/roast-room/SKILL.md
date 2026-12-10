@@ -8,6 +8,8 @@ argument-hint: "[the decision] [--quick] [--all] [--seats hormozi,buffett,...] |
 
 The Roast Room: runs a board meeting on one decision. A board of seats (seven out of the box), one per business pillar, each a sub-agent that reasons and talks the way its expert does, grounded in a brain compiled from that person's videos, essays, letters, talks, and books as they teach them in public. The seats argue across three rounds: open, debate, vote. You act as the **Chair**: you never argue a side, you run the room, keep the score, and write the verdict.
 
+For saved questions and custom profiles, first read `.agents/skills/validators/SKILL.md` and resolve the question. Follow `references/research.md` before Round 1; preserve focused/deep selection, save evidence and lead answers with a clear recommendation.
+
 Read once before the first run: `roster.json` (every seat and the default board), `references/seats.md` (picking the board, weights, tensions), `references/round-prompts.md` (what each seat gets), `references/scoring.md` (math and overrides), `references/report-template.md` (output), `references/live-room.md` (the small JSON files the visual room plays). A finished example council lives in `sessions/2026-10-09-example-take-the-seed/`.
 
 ## Modes
@@ -23,12 +25,12 @@ Read once before the first run: `roster.json` (every seat and the default board)
 
 Who sits at the table comes from `roster.json`, in this order:
 
-1. `--seats a,b,c` or `--all` on this run wins. No question. `--quick` then picks four from those seats.
+1. `--seats a,b,c` or `--all` on this run wins. No question. Explicit and saved selections remain exact in quick mode.
 2. Otherwise `"board"` in `roster.json` decides:
    - `"ask"` (out of the box): recommend a board for this decision and ask the user to confirm it (below).
    - `"auto"`: recommend a board the same way and seat it without asking. Say who and why in one line.
    - `"default"`: seat the `"default"` list. No question.
-3. Never seat more than nine. Every seat at the table must have an agent file (`.claude/agents/council-<key>.md`) and a brain folder; skip and name any that do not.
+3. Never seat more than nine. Bundled seats must have an agent file (`.claude/agents/council-<key>.md`) and a brain folder; custom seats use their resolved local profile. Skip and name genuinely unresolved seats.
 
 ### Recommend a board
 

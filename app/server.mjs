@@ -1,3 +1,5 @@
+import { personaKnowledge } from "./lib/knowledge.mjs";
+import { RESEARCH_MODES } from "./lib/research.mjs";
 import { listQuestions, saveQuestion, saveValidator, invalid } from "./lib/workspace.mjs";
 import http from "node:http";
 import fs from "node:fs";
@@ -53,6 +55,11 @@ const server = http.createServer(async (req, res) => {
       loadRoster();
       return send(res, 200, { validator });
     }
+    if (p.startsWith('/api/knowledge/') && req.method === 'GET') {
+      const key = decodeURIComponent(p.slice('/api/knowledge/'.length));
+      const seat = loadRoster().find(s => s.key === key);
+      return seat ? send(res, 200, personaKnowledge(seat)) : send(res, 404, { error: 'Validator not found.' });
+    }
     if (p === "/api/seats") {
       // portraits: which of the four mouth shapes exist for each seat (a seat with none gets a drawn bust)
       const frame = (key, sh) => ["webp", "png", "jpg"].map((x) => `${key}-${sh}.${x}`).find((f) => fs.existsSync(path.join(PUBLIC, "portraits", f)));
@@ -71,6 +78,8 @@ const server = http.createServer(async (req, res) => {
         input = { ...saved, questionId: saved.id };
       }
       const { prompt, mode, seats, questionId } = input;
+      if (!RESEARCH_MODES.includes(input.researchMode ?? 'none')) throw invalid('Invalid research mode.');
+      if (input.researchMode && input.researchMode !== 'none') return send(res, 409, { error: 'External research runs through Prepare in Codex. This API runner has no browsing tools; select no external research only if you intend an unresearched API council.' });
       if (typeof prompt !== 'string' || prompt.trim().length < 10 || prompt.length > 4000) return send(res, 400, { error: "Give the council a real decision (at least a sentence)." });
       const s = startCouncil(prompt.trim().slice(0, 4000), mode === "quick" ? "quick" : "full", { seats, questionId });
       running = s.id;

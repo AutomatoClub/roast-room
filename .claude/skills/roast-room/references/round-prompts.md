@@ -1,5 +1,7 @@
 # Round prompts
 
+First apply `research.md`. A researched seat gets its own evidence for Round 1 and the shared evidence dossier for Round 2. Lead with the decision, then facts/citations, uncertainty and action inside the existing card fields. Source-backed E### findings and historical S### framework citations are different. Do not force a story or artificial certainty.
+
 Paste these into each seat's Agent call. Replace the bracketed parts. Seats read the brief and earlier rounds from the session folder, so the cards stay verbatim without being pasted into every prompt.
 
 Agent type: `council-<seat>`. If that type is not registered in this session (agent files load at session start), spawn `general-purpose` and put these lines first: `Read .claude/agents/council-<seat>.md and follow it as your instructions for this whole task. Only read files; do not write anything.`

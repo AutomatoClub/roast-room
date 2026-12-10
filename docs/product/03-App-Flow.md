@@ -31,3 +31,9 @@ The local viewer has no user accounts or per-user authorization. Files are owned
 - FLOW-008 / F-006,F-007: Preview room shows selected portraits/initial-based avatars. Questions returns to the workspace. A live or replayed session displays its own panel. Completed sessions retain report/PDF actions.
 
 Persistence covers saved records on this Mac, not unsaved browser drafts. Search does not change selection. Missing local data produces an empty library. Custom source URLs are not a research or scraping workflow.
+
+## Research and persona inspection
+
+FLOW-009 / F-010: Questions → External research → Focused or Deep → save/prepare → run the generated Codex command → live Research phase → per-validator dossier published → openings/debate/verdict. Research evidence opens each seat's findings, citations, contrary evidence, unknowns and next test. Unavailable browsing is recorded as unavailable, not fabricated completion. Missing/malformed research holds the session pending repair. The direct API control is disabled for research selections with explanatory copy.
+
+FLOW-010 / F-011: Validators → select a bundled persona → inspect its stored-word/source counts, research duties, eight expandable knowledge files and agent instructions. Counts are inventories, not quality scores. Custom profile information remains editable in its existing form.

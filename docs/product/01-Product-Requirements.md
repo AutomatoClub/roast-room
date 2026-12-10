@@ -40,3 +40,7 @@ The owner requested a new name/logo, custom characters defined by attributes and
 | F-009 Saved-question handoff | AC-009: Prepare in Codex saves a question and provides an exact command; preparation does not imply execution. Existing optional API mode uses the saved panel. |
 
 Custom profiles are simulations. Supplied links are stored but not fetched. User notes are not verified quotation evidence. Local records are excluded from Git. No automatic external research, API billing, remote sync, custom portrait generation or public hosting is part of this feature.
+
+## Researching validators — 10 December 2026
+
+F-010 / AC-010: the owner chooses Focused or Deep research per question. Tool-enabled councils give every selected validator a relevant investigation, save current evidence and show source links, contrary evidence, gaps and next tests. F-011 / AC-011: opening a bundled persona reveals its actual stored notes, source inventory and research assignment. F-012 / AC-012: answers lead with a clear recommendation, evidence, uncertainty and action; persona style cannot override accuracy. No claim is made that additional notes or agreement between simulations proves demand. See [persona audit](../persona-knowledge-audit.md).

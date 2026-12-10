@@ -41,11 +41,14 @@ test('custom profiles persist, update in place and resolve safely into a council
 
 test('question panels remain separate across edits and invalid panels cannot be saved', () => {
   const catalog = loadRoster();
-  const a = saveQuestion(question('Leadership decision', ['sinek', 'buffett']), catalog);
+  const a = saveQuestion({ ...question('Leadership decision', ['sinek', 'buffett']), researchMode: 'deep' }, catalog);
   const b = saveQuestion(question('Marketing decision', ['garyvee', 'hormozi']), catalog);
   saveQuestion({ ...a, seats: ['sinek'], title: 'Leadership revised' }, catalog);
   assert.deepEqual(listQuestions().find(q => q.id === b.id).seats, ['garyvee', 'hormozi']);
   assert.deepEqual(resolveQuestion(a.id).question.seats, ['sinek']);
+  assert.equal(resolveQuestion(a.id).question.researchMode, 'deep');
+  assert.equal(resolveQuestion(b.id).question.researchMode, 'focused');
+  assert.throws(() => saveQuestion({ ...a, researchMode: 'fake' }, catalog), /research/);
   for (const seats of [[], ['missing'], ['sinek','sinek'], catalog.slice(0, 10).map(s => s.key)]) {
     assert.throws(() => saveQuestion(question('Invalid panel', seats), catalog), /1–9/);
   }
@@ -117,4 +120,8 @@ test('HTTP saves and reloads panels while rejecting cross-site and malformed wri
   assert.equal((await post('/api/questions', question('Bad seat', ['nope']))).status, 400);
   assert.equal((await fetch(base + '/.local/questions.json')).status, 404);
   assert.equal((await fetch(base + '/brand/validators-symbol.svg')).status, 200);
+  const knowledge = await (await fetch(base + '/api/knowledge/sinek')).json();
+  assert.equal(knowledge.files.length, 8);
+  assert.equal(knowledge.sourceCount, 8);
+  assert.equal((await fetch(base + '/api/knowledge/no-such-key')).status, 404);
 });
