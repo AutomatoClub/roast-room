@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Roastroom · AutomatoClub</title>
-  <link rel="icon" href="/brand/favicon-ais.png" type="image/png">
+  <title>The Validators · AutomatoClub</title>
+  <link rel="icon" href="/brand/validators-symbol.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/workspace.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="/brand/ais-horizontal.svg" alt="AI Automation Society">
-      <span class="brand-rule" aria-hidden="true"></span>
-      <span class="brand-name">Roast Room</span>
+      <img class="brand-logo" src="/brand/validators-logo.svg" alt="The Validators">
+
     </div>
     <ol class="stepper" id="stepper" aria-label="Council progress">
       <li data-step="setup">Brief</li>
@@ -24,6 +24,8 @@
     </ol>
     <div class="top-actions">
       <span class="usage" id="usage" title="Tokens used by this app since it started"></span>
+      <button class="ghost" type="button" data-open-studio>Questions</button>
+      <button class="ghost" type="button" data-open-library>Validators</button>
       <button class="ghost" id="guideBtn" type="button">How it works</button>
       <button class="ghost" id="historyBtn" type="button">Past sessions</button>
       <button class="ghost" id="newBtn" type="button" hidden>New question</button>
@@ -44,16 +46,16 @@
         <div class="wall" aria-hidden="true"></div>
         <div class="spot" id="spot" aria-hidden="true"></div>
         <div id="seats"></div>
-        <div class="table" id="table" aria-hidden="true"><img class="etch" src="/brand/ais-symbol.png" alt=""></div>
+        <div class="table" id="table" aria-hidden="true"><img class="etch" src="/brand/validators-symbol.svg" alt=""></div>
         <div id="plates"></div>
         <svg class="links" id="links" aria-hidden="true"></svg>
 
         <div class="center" id="center">
           <div class="waiting" id="waiting" hidden>
             <span class="pulse"><i></i>The room is open</span>
-            <h2 data-type>Bring a decision to the Roast Room</h2>
-            <p>In Codex, open this folder and type the line below with your decision. Claude Code users can use /roast-room. The council shows up here and argues it out live.</p>
-            <code>$roastroom should I ...</code>
+            <h2 data-type>Different minds. Better decisions.</h2>
+            <p>Build a panel for your question. Choose existing validators or create a character with a perspective of your own.</p>
+            <button class="convene" type="button" data-open-studio>Choose your validators</button>
             <div class="row"><button class="ghost" type="button" id="waitGuide">What to put in your question</button><button class="ghost" type="button" id="waitHistory">Watch a past council</button></div>
           </div>
 
@@ -63,8 +65,8 @@
             <div class="samples" id="samples"></div>
             <div class="composer-row">
               <div class="mode" role="radiogroup" aria-label="Council size">
-                <label><input type="radio" name="mode" value="full" checked><span>Full council <small>7 seats, 3 rounds</small></span></label>
-                <label><input type="radio" name="mode" value="quick"><span>Quick <small>4 seats, 2 rounds</small></span></label>
+                <label><input type="radio" name="mode" value="full" checked><span>Full council <small>Your panel, 3 rounds</small></span></label>
+                <label><input type="radio" name="mode" value="quick"><span>Quick <small>Your panel, 2–3 rounds</small></span></label>
               </div>
               <button class="convene" type="submit" id="convene">Convene the council</button>
             </div>
@@ -135,7 +137,7 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <p class="disclaimer">Simulated advisors built from each person's public work and drawn as caricatures. They are not the people and do not speak for them.</p>
+  <p class="disclaimer">AI-simulated perspectives based on public work or your custom profiles. They do not speak for real people or replace real-world evidence.</p>
 
   <script src="/app.js" type="module"></script>
 </body>

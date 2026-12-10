@@ -13,10 +13,21 @@ Status: implemented local flow; 10 December 2026.
 
 **FLOW-001 / F-001: Preview.** Clone → start server → open localhost → Past sessions → choose a supplied example → replay or Skip ahead. No account or API key. An occupied port leads to checking that service and choosing another port, not killing an unknown process.
 
-**FLOW-002 / F-002, F-003: Council.** Open repository in Codex → invoke `$roastroom` with decision, options and constraints → resolve material unknowns or label assumptions → select seats and weights → write brief/setup → independent opening cards where delegation is permitted → identify disagreements → debate → draft and vote (full mode) → validate → save report and final JSON. The room follows file updates through SSE. Quick mode may omit the draft/vote when the scoring rules permit it.
+**FLOW-002 / F-002, F-003: Council.** Open repository in Codex → invoke `$validators` with decision, options and constraints → resolve material unknowns or label assumptions → select seats and weights → write brief/setup → independent opening cards where delegation is permitted → identify disagreements → debate → draft and vote (full mode) → validate → save report and final JSON. The room follows file updates through SSE. Quick mode may omit the draft/vote when the scoring rules permit it.
 
 **FLOW-003 / F-004: Revisit.** Past sessions → selected saved result → inspect verdict, dissent and actions → Download PDF or read local `verdict.md`. Export is initiated by the user; no report is automatically uploaded.
 
 **FLOW-004 / F-003, F-005: Recover and verify.** Interrupted card → room stays pending → validator identifies missing fields → repair file → watcher resumes. Full mode missing Round 3 stays pending. Unknown session returns 404. API execution in viewer mode returns 403. Run the offline suite before publishing code.
 
 The local viewer has no user accounts or per-user authorization. Files are owned by the local OS user (E-001–E-004). Hosting it for others would change that boundary and is deferred.
+
+## Question workspace journeys
+
+- S-005: Questions workspace, saved-question list, prompt/mode form and searchable validator checkboxes.
+- S-006: Validators dialog, custom profile form, built-in profile summary.
+- FLOW-005 / F-007,F-009: Questions → New → title/context → select 1–9 → Save → select another question → reopen with its own selection. Dirty edits are marked; leaving for another question requires discarding them explicitly. A ninth selection disables unchecked seats until one is removed.
+- FLOW-006 / F-008: Validators → New validator → required identity/expertise/core question/perspective → optional principles/notes/URLs/color → Save. Profile persists and joins the current panel if space remains. Existing custom profiles can be edited; bundled profiles offer a separately named variation.
+- FLOW-007 / F-009: Prepare in Codex → save → show `$validators run saved question <id>` → paste into Codex → resolver loads exact prompt/mode/panel → existing FLOW-002. Empty or invalid input blocks preparation. Preparing alone makes no model call. API-configured users also see a separately labeled paid Run with API control.
+- FLOW-008 / F-006,F-007: Preview room shows selected portraits/initial-based avatars. Questions returns to the workspace. A live or replayed session displays its own panel. Completed sessions retain report/PDF actions.
+
+Persistence covers saved records on this Mac, not unsaved browser drafts. Search does not change selection. Missing local data produces an empty library. Custom source URLs are not a research or scraping workflow.

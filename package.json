@@ -1,8 +1,8 @@
 {
-  "name": "roast-room",
+  "name": "the-validators",
   "version": "1.0.0",
   "private": true,
-  "description": "Roastroom: a local simulated advisor council for Codex and Claude Code.",
+  "description": "The Validators: a local configurable advisor council for Codex and Claude Code.",
   "type": "module",
   "scripts": {
     "start": "node app/server.mjs",

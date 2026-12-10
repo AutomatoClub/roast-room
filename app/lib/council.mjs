@@ -1,3 +1,4 @@
+import { chooseSeats, validateSeats } from "./workspace.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { SEATS, BOARD, byKey, systemFor, parseCard, checkQuotes, defaultBoard, loadRoster, cardErrors } from "./seats.mjs";
@@ -13,11 +14,11 @@ export const MODELS = {
 // The board comes from the roster: the saved default board, or every seat it lists.
 const chairSystem = (st) => {
   const seats = st.board.map((k) => byKey[k]);
-  return `You are the Chair of a Roast Room council: ${seats.length} simulated advisors built from the public work of ${seats.map((x) => `${x.name} (${x.pillar.toLowerCase()})`).join(", ")}.
+  return `You are the Chair of The Validators: ${seats.length} simulated advisors using public-source research or custom profile data: ${seats.map((x) => `${x.name} (${x.pillar.toLowerCase()})`).join(", ")}.
 You never argue a side and never add your own pillar. You run the room, keep score, and write in plain English: short sentences, no em dashes, no hype, no tee-ups like "here's the thing", no filler. Seat keys (for key fields only): ${seats.map((x) => x.key).join(", ")}. Whenever you write a seat's name in prose or in a seat field, use its display name: ${seats.map((x) => x.short).join(", ")}.`;
 };
 
-export const DISCLAIMER = "Simulated advisors built from each person's public work. They are not the people and do not speak for them.";
+export const DISCLAIMER = "AI-simulated perspectives from public work or custom profiles. They do not speak for real people or replace real-world evidence.";
 
 // ---------------------------------------------------------------- sessions
 const sessions = new Map();
@@ -58,7 +59,7 @@ const optLine = (st) => st.options.map((o) => `${o.id} n/10`).join(" · ");
 
 function round1Prompt(st, seat) {
   const w = st.weights[seat.key];
-  return `ROAST ROOM COUNCIL, ROUND 1 OF 3: OPENING POSITION
+  return `THE VALIDATORS COUNCIL, ROUND 1 OF 3: OPENING POSITION
 
 You hold the ${seat.short.toUpperCase()} seat (${seat.pillar}).
 
@@ -97,7 +98,7 @@ function cardsBlock(st, round) {
 function round2Prompt(st, seat) {
   const cr = st.cruxes.map((c, i) => `${i + 1}. ${c.question} (${c.sides.map((x) => `${x.position}: ${x.seats.map((k) => byKey[k]?.short || k).join(", ")}`).join("; ")})`).join("\n");
   const push = st.pressure?.[seat.key] ? `\nFor you specifically: ${st.pressure[seat.key]}\n` : "";
-  return `ROAST ROOM COUNCIL, ROUND 2 OF 3: DEBATE
+  return `THE VALIDATORS COUNCIL, ROUND 2 OF 3: DEBATE
 
 You hold the ${seat.short.toUpperCase()} seat.
 
@@ -129,7 +130,7 @@ Rules: engage the actual arguments on the table. Move only for a better argument
 
 function round3Prompt(st, seat) {
   const d = st.draft;
-  return `ROAST ROOM COUNCIL, ROUND 3 OF 3: VOTE ON THE DRAFT RESOLUTION
+  return `THE VALIDATORS COUNCIL, ROUND 3 OF 3: VOTE ON THE DRAFT RESOLUTION
 
 You hold the ${seat.short.toUpperCase()} seat.
 
@@ -331,8 +332,12 @@ async function roundAll(s, st, round, promptFn) {
   emit(s, "round_done", { round, scores });
 }
 
-export function startCouncil(prompt, mode = "full") {
+export function startCouncil(prompt, mode = "full", selection = {}) {
+  loadRoster();
+  const manualSeats = selection.seats ? validateSeats(selection.seats, SEATS) : null;
   const s = newSession(prompt, mode);
+  s.manualSeats = manualSeats;
+  s.questionId = selection.questionId || null;
   run(s).catch((e) => {
     s.status = "error";
     emit(s, "error", { error: String(e.message || e) });
@@ -346,8 +351,8 @@ async function run(s) {
   // "default" seats the saved default board; "ask" and "auto" let the Chair pick from every seat
   // (there is no one to ask in the room, so "ask" picks like "auto" here)
   loadRoster();
-  const pick = BOARD.mode !== "default";
-  const st = (s.state = { prompt: s.prompt, mode: s.mode, pick, board: pick ? SEATS.map((x) => x.key) : defaultBoard(), cards: { 1: {}, 2: {}, 3: {} }, scores: {}, rounds: [] });
+  const pick = !s.manualSeats && BOARD.mode !== "default";
+  const st = (s.state = { prompt: s.prompt, mode: s.mode, pick, board: s.manualSeats || (pick ? SEATS.map((x) => x.key) : defaultBoard()), cards: { 1: {}, 2: {}, 3: {} }, scores: {}, rounds: [] });
   emit(s, "phase", { phase: "setup", label: "The Chair is reading your question" });
   const setup = await chairSetup(st);
   Object.assign(st, {
@@ -357,13 +362,9 @@ async function run(s) {
   });
   for (const w of setup.weights) if (st.weights[w.seat]) st.weights[w.seat] = { weight: Math.max(1, Math.min(3, w.weight)), reason: w.reason };
   const picked = [...new Set(setup.seats || [])].filter((k) => st.board.includes(k)).slice(0, 9);
-  const full = pick && picked.length >= 3 ? picked : st.board.slice(0, 9);
-  st.seats = s.mode === "quick" ? [...new Set(setup.quick_seats)].filter((k) => st.board.includes(k)).slice(0, 4) : full;
-  if (s.mode === "quick" && st.seats.length < 4) {
-    for (const k of full) if (st.seats.length < 4 && !st.seats.includes(k)) st.seats.push(k);
-  }
+  st.seats = chooseSeats({ manual: s.manualSeats, board: st.board, picked, quick: setup.quick_seats || [], mode: s.mode, auto: pick });
   st.board = st.seats.slice(); // later Chair calls only see the seats at the table
-  emit(s, "setup", { title: st.title, decision: st.decision, brief: st.brief, options: st.options, assumptions: st.assumptions, weights: st.weights, seats: st.seats, mode: s.mode });
+  emit(s, "setup", { title: st.title, decision: st.decision, brief: st.brief, options: st.options, assumptions: st.assumptions, weights: st.weights, seats: st.seats, mode: s.mode, questionId: s.questionId });
 
   emit(s, "phase", { phase: "round1", label: "Round 1: opening positions" });
   st.rounds.push(1);
@@ -469,7 +470,7 @@ function verdictMarkdown(st) {
   const v = st.verdict;
   const opt = (id) => st.options.find((o) => o.id === id)?.label || id;
   const L = [];
-  L.push(`# Roast Room: ${st.title}`, "", `${new Date().toISOString().slice(0, 10)} · Seats: ${st.seats.map((k) => byKey[k].short).join(", ")} · Rounds: ${st.rounds.length} · Mode: ${st.mode}`, "");
+  L.push(`# The Validators: ${st.title}`, "", `${new Date().toISOString().slice(0, 10)} · Seats: ${st.seats.map((k) => byKey[k].short).join(", ")} · Rounds: ${st.rounds.length} · Mode: ${st.mode}`, "");
   L.push(`## Verdict: ${v.label} (Option ${v.recommended}: ${opt(v.recommended)})`, "", `**The call:** ${v.call}`, "");
   L.push(`Option scores: ${st.options.map((o) => `${o.id} ${v.scores[o.id]?.score ?? "-"}`).join(" · ")}${v.support != null ? ` · Support for the resolution ${v.support}/10` : ""} · Confidence ${v.confidence ?? "-"}/10 · Spread ${v.spread}`);
   if (v.override_note) L.push("", v.override_note);

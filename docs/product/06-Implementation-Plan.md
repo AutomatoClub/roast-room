@@ -51,3 +51,14 @@ Release is source on GitHub plus a local runnable viewer. Public SaaS hosting, d
 ## Simon Sinek addition — 10 December 2026
 
 F-002 / AC-002: added `council-sinek`, eight brain files, roster/default-board entry and four transparent portrait frames. The original seven default members remain. Shared behavior and file protocols are unchanged. See [advisor handoff](../advisors/simon-sinek.md) for sources, scope and portrait provenance. Verification: three short quotes matched their source excerpts; all 11 offline checks passed, a read-only consult exercised the new seat, and the browser showed his portrait and profile on the eight-person table.
+
+## The Validators workspace — 10 December 2026
+
+| Task | Traceability | Implementation |
+|---|---|---|
+| T-006 Rebrand | F-006 / AC-006; FLOW-008; S-003–006 | SVG symbol/wordmark, browser title, UI copy and vector PDF header/footer. |
+| T-007 Persist question panels | F-007 / AC-007; FLOW-005; S-005; E-007; NFR-006–008 | Local store, HTTP routes, selection/search/editor and exact-panel runner wiring. |
+| T-008 Custom library | F-008 / AC-008; FLOW-006; S-006; E-006; NFR-007–010 | Profile editor, runtime catalog/system data, stable-key watcher parsing. |
+| T-009 Saved-question execution | F-009 / AC-009; FLOW-007; S-002,S-005; E-008 | New `$validators` skill and resolver script; backward-compatible original skill; optional API saved-question input. |
+
+Verification: 17 offline tests pass, including persistence across processes/server restarts, independent question selections, exact manual panels in both modes, rejected invalid/cross-site writes, and a full custom-validator file-based replay. Browser checks confirmed custom profile creation, selection limits, two independently saved panels, reload persistence, the prepared command and a three-person room preview. The updated PDF export function was run with local fonts and a file-save adapter; both rendered pages were visually inspected. The browser download-event automation timed out, so the final download handshake was not reverified. Task-created UI records were archived under ignored build/ after testing. No paid model calls have been used for implementation verification.

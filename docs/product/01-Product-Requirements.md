@@ -1,6 +1,6 @@
 # Product requirements
 
-Status: implemented fork adaptation; 10 December 2026.
+Status: The Validators workspace implemented; 10 December 2026.
 
 ## Intent and evidence
 
@@ -20,10 +20,23 @@ Audience: a founder comparing a concrete business decision and alternatives. Out
 
 ## Boundaries
 
-Retain the existing visual product and Claude Code support. Codex is the proposed convenient entry point, not a user-confirmed exclusive provider. A hosted multi-user app, authentication, payment, new advisor research, paid imagery and live API billing are deferred. User-supplied business ideas are not published as sample data. Named advisors are simulations; customer validation still requires evidence outside the council.
+Retain the illustrated council and Claude Code support. The owner has authorized the new The Validators brand and question workspace. Codex is the proposed convenient entry point, not a user-confirmed exclusive provider. A hosted multi-user app, authentication, payment, new advisor research, paid imagery and live API billing are deferred. User-supplied business ideas are not published as sample data. Named advisors are simulations; customer validation still requires evidence outside the council.
 
 Open questions: Q-001 and Q-002 in the [implementation plan](06-Implementation-Plan.md).
 
 ## Advisor update — 10 December 2026
 
 The owner requested Simon Sinek. F-002 now includes a sourced Simon Sinek seat, available by key `sinek` and added to the default board as an eighth member. Other advisors remain available. His eight-page curated profile is explicitly smaller than the original seats’ long-form corpora. [Advisor handoff](../advisors/simon-sinek.md).
+
+## The Validators workspace — 10 December 2026
+
+The owner requested a new name/logo, custom characters defined by attributes and information, and a different validator selection for each question.
+
+| Feature | Observable acceptance |
+|---|---|
+| F-006 Brand | AC-006: The Validators name and original mint checkmark logo appear in the browser, room and PDF. Repository slug and upstream notices remain. |
+| F-007 Question panels | AC-007: create/edit/reopen local questions; each saves title, prompt, mode and 1–9 unique validators. Full and quick runs honor the exact panel. |
+| F-008 Custom validators | AC-008: add/edit name, expertise, core question, attributes, principles, reference notes, links and color; profiles persist across server restarts and participate in councils. |
+| F-009 Saved-question handoff | AC-009: Prepare in Codex saves a question and provides an exact command; preparation does not imply execution. Existing optional API mode uses the saved panel. |
+
+Custom profiles are simulations. Supplied links are stored but not fetched. User notes are not verified quotation evidence. Local records are excluded from Git. No automatic external research, API billing, remote sync, custom portrait generation or public hosting is part of this feature.

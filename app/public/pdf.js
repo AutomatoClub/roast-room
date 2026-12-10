@@ -1,4 +1,4 @@
-// The Roast Room verdict as a one or two page branded PDF, built in the browser with a
+// The The Validators verdict as a one or two page branded PDF, built in the browser with a
 // vendored jsPDF, so the room still needs nothing installed. White page, Montserrat,
 // AIS Dark Blue type, AIS Blue as the accent only (AIS Brand Guidelines v1).
 
@@ -50,7 +50,7 @@ export async function downloadVerdictPdf({ setup, verdict: ev, byKey, id }) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: "pt", format: "letter", compress: true });
   await addFonts(doc);
-  const logo = "data:image/png;base64," + (await fetchBase64("/brand/ais-horizontal-on-light.png"));
+
 
   const v = ev.verdict;
   const seats = ev.seats || [];
@@ -114,8 +114,11 @@ export async function downloadVerdictPdf({ setup, verdict: ev, byKey, id }) {
   };
 
   // ---------------------------------------------------------------- header
-  doc.addImage(logo, "PNG", M, y, 62, 62 * 374 / 900, "ais-logo", "SLOW");
-  font(15, "bold", C.ink); doc.text("Roast Room", W - M, y + 12, { align: "right" });
+  doc.setFillColor(85, 214, 190); doc.roundedRect(M, y, 30, 30, 8, 8, "F");
+  doc.setDrawColor(16, 42, 41); doc.setLineWidth(3.2);
+  doc.line(M + 7, y + 13, M + 15, y + 23); doc.line(M + 15, y + 23, M + 24, y + 8);
+  doc.setFillColor(16, 42, 41); doc.circle(M + 8, y + 7, 1.4, "F"); doc.circle(M + 14, y + 7, 1.4, "F");
+  font(15, "bold", C.ink); doc.text("The Validators", W - M, y + 12, { align: "right" });
   font(8.5, "normal", C.mute); doc.text(`Verdict report · ${dateLine(id)}`, W - M, y + 25, { align: "right" });
   y += 40;
   doc.setDrawColor(...C.ink); doc.setLineWidth(1.2); doc.line(M, y, W - M, y);
@@ -187,14 +190,16 @@ export async function downloadVerdictPdf({ setup, verdict: ev, byKey, id }) {
     };
     ensure(40); head();
     for (const s of seats) {
-      if (y + 22 > H - 64) { doc.addPage(); y = M; head(); }
       const info = byKey[s.key] || {};
+      const nameLines = lines(info.name || s.key, cols[0].w - 12, 10, "semibold");
+      const rowHeight = Math.max(22, nameLines.length * 13 + 9);
+      if (y + rowHeight > H - 64) { doc.addPage(); y = M; head(); }
       let x = M;
-      font(10, "semibold", C.ink); doc.text(info.name || s.key, x, y + 13); x += cols[0].w;
+      font(10, "semibold", C.ink); doc.text(nameLines, x, y + 13, { lineHeightFactor: 1.3 }); x += cols[0].w;
       font(10, "normal", C.soft); doc.text(String(s.weight ?? "-"), x + cols[1].w / 2, y + 13, { align: "center" }); x += cols[1].w;
       for (const o of options) { font(10, "semibold", C.ink); doc.text(String(s.optionScores?.[o.id] ?? "-"), x + 16, y + 13); x += 40; }
       if (showVote) { font(9.5, "normal", C.soft); doc.text(String(s.stance || "missing").replace(/^./, (c) => c.toUpperCase()), x, y + 13); }
-      y += 20; doc.setDrawColor(...C.rule); doc.line(M, y, W - M, y); y += 2;
+      y += rowHeight - 2; doc.setDrawColor(...C.rule); doc.line(M, y, W - M, y); y += 2;
     }
   }
 
@@ -218,14 +223,14 @@ export async function downloadVerdictPdf({ setup, verdict: ev, byKey, id }) {
     doc.setPage(p);
     doc.setDrawColor(...C.rule); doc.setLineWidth(0.75); doc.line(M, H - 46, W - M, H - 46);
     font(7.5, "semibold", C.mute);
-    const tag = `Roast Room by AI Automation Society · ${p} of ${pages}`;
+    const tag = `The Validators · AutomatoClub · ${p} of ${pages}`;
     const tagW = doc.getTextWidth(tag);
     doc.text(tag, W - M, H - 34, { align: "right" });
     font(7.5, "normal", C.mute);
-    doc.text(doc.splitTextToSize(v.disclaimer || "Simulated advisors built from each person's public work. They are not the people and do not speak for them.", CW - tagW - 24), M, H - 34, { lineHeightFactor: 1.35 });
+    doc.text(doc.splitTextToSize(v.disclaimer || "AI-simulated perspectives from public work or custom profiles. They do not speak for real people or replace real-world evidence.", CW - tagW - 24), M, H - 34, { lineHeightFactor: 1.35 });
   }
 
-  const name = `Roast Room - ${String(setup.title || id || "verdict").replace(/[\\/:*?"<>|]+/g, "").slice(0, 80)}.pdf`;
+  const name = `The Validators - ${String(setup.title || id || "verdict").replace(/[\\/:*?"<>|]+/g, "").slice(0, 80)}.pdf`;
   doc.save(name);
   return name;
 }

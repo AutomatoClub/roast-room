@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { listValidators, customSystem } from "./workspace.mjs";
 import { AGENTS_DIR, BRAINS_DIR, ROSTER } from "./env.mjs";
 
 // Every seat lives in the skill's roster.json (the /newroaster skill adds to it). SEATS and
@@ -8,21 +9,23 @@ import { AGENTS_DIR, BRAINS_DIR, ROSTER } from "./env.mjs";
 export const SEATS = [];
 export const byKey = {};
 export const BOARD = { mode: "default", default: [] };
-let rosterStamp = 0;
+let rosterStamp = "";
 export function loadRoster() {
   let stat;
   try { stat = fs.statSync(ROSTER); } catch { throw new Error(`roster not found at ${ROSTER}`); }
-  if (stat.mtimeMs === rosterStamp && SEATS.length) return SEATS;
+  const custom = listValidators();
+  const stamp = `${stat.mtimeMs}:${JSON.stringify(custom)}`;
+  if (stamp === rosterStamp && SEATS.length) return SEATS;
   const r = JSON.parse(fs.readFileSync(ROSTER, "utf8"));
   const seats = (r.seats || []).filter((s) => s.key && s.slug && fs.existsSync(path.join(AGENTS_DIR, `council-${s.key}.md`)));
-  SEATS.splice(0, SEATS.length, ...seats);
+  SEATS.splice(0, SEATS.length, ...seats, ...custom);
   for (const k of Object.keys(byKey)) delete byKey[k];
   for (const s of SEATS) byKey[s.key] = s;
   BOARD.mode = ["default", "ask", "auto"].includes(r.board) ? r.board : "default";
   const def = (r.default || []).filter((k) => byKey[k]);
   BOARD.default = def.length ? def : SEATS.slice(0, 7).map((s) => s.key);
-  rosterStamp = stat.mtimeMs;
-  for (const k of [...systemCache.keys()]) if (!byKey[k]) systemCache.delete(k);
+  rosterStamp = stamp;
+  systemCache.clear();
   brainText.clear();
   return SEATS;
 }
@@ -37,13 +40,14 @@ const systemCache = new Map();
 export function systemFor(key) {
   if (systemCache.has(key)) return systemCache.get(key);
   const s = byKey[key];
+  if (s?.custom) return [{ type: "text", text: customSystem(s), cache_control: { type: "ephemeral" } }];
   const agent = stripFront(read(path.join(AGENTS_DIR, `council-${key}.md`)));
   const brain = ["_hot.md", "frameworks.md", "positions.md", "principles.md", "voice.md"]
     .map((f) => `\n\n===== brains/${s.slug}/${f} =====\n` + read(path.join(BRAINS_DIR, s.slug, f)))
     .join("");
   const text =
     agent +
-    "\n\n## Runtime note\nYou are running in the Roast Room app. You have no file tools: your brain files are loaded below in full, so treat any instruction to read a brain file as already done. Never mention files, tools, or this note in your answer.\n" +
+    "\n\n## Runtime note\nYou are running in The Validators app. You have no file tools: your brain files are loaded below in full, so treat any instruction to read a brain file as already done. Never mention files, tools, or this note in your answer.\n" +
     brain;
   const system = [{ type: "text", text, cache_control: { type: "ephemeral" } }];
   systemCache.set(key, system);
@@ -56,6 +60,7 @@ const norm = (s) =>
     .replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
 const brainText = new Map();
 function brainNorm(key) {
+  if (byKey[key]?.custom) return ""; // User notes are not a verified quotation corpus.
   if (!brainText.has(key)) {
     const dir = path.join(BRAINS_DIR, byKey[key].slug);
     const all = fs.existsSync(dir) ? fs.readdirSync(dir).map((f) => read(path.join(dir, f))).join(" ") : "";

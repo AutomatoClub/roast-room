@@ -1,3 +1,4 @@
+import { listQuestions, saveQuestion, saveValidator, invalid } from "./lib/workspace.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -26,14 +27,32 @@ function send(res, code, body, type = "application/json") {
 
 async function readJson(req) {
   let raw = "";
-  for await (const c of req) { raw += c; if (raw.length > 1e5) throw new Error("body too large"); }
-  return raw ? JSON.parse(raw) : {};
+  for await (const c of req) { raw += c; if (raw.length > 1e5) throw Object.assign(new Error("Request is too large."), { status: 413 }); }
+  try { return raw ? JSON.parse(raw) : {}; } catch { throw invalid("Request must be valid JSON."); }
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
-  const p = url.pathname;
   try {
+    const host = req.headers.host || '';
+    if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) return send(res, 403, { error: 'Use the local app address.' });
+    const url = new URL(req.url, `http://${host}`);
+    const p = url.pathname;
+    if (!['GET', 'HEAD', 'POST'].includes(req.method)) return send(res, 405, { error: 'Method not allowed.' });
+    if (req.method === 'POST') {
+      if ((req.headers.origin && req.headers.origin !== `http://${host}`) || req.headers['sec-fetch-site'] === 'cross-site') return send(res, 403, { error: 'Open the local app to make changes.' });
+      if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'JSON requests are required.' });
+      if (!['/api/questions', '/api/validators', '/api/council'].includes(p)) return send(res, 405, { error: 'Method not allowed.' });
+    }
+    if (p === '/api/questions') {
+      if (req.method === 'POST') return send(res, 200, { question: saveQuestion(await readJson(req), loadRoster()) });
+      return send(res, 200, { questions: listQuestions().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) });
+    }
+    if (p === '/api/validators' && req.method === 'POST') {
+      if (running && getSession(running)?.status === 'running') return send(res, 409, { error: 'Wait for the current API council to finish before changing profiles.' });
+      const validator = saveValidator(await readJson(req), loadRoster());
+      loadRoster();
+      return send(res, 200, { validator });
+    }
     if (p === "/api/seats") {
       // portraits: which of the four mouth shapes exist for each seat (a seat with none gets a drawn bust)
       const frame = (key, sh) => ["webp", "png", "jpg"].map((x) => `${key}-${sh}.${x}`).find((f) => fs.existsSync(path.join(PUBLIC, "portraits", f)));
@@ -42,11 +61,18 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === "/api/usage") return send(res, 200, usage);
     if (p === "/api/council" && req.method === "POST") {
-      if (RUNNER !== "api") return send(res, 403, { error: "This room is a viewer. Run $roastroom in Codex or /roast-room in Claude Code." });
+      if (RUNNER !== "api") return send(res, 403, { error: "This room is a viewer. Prepare a question and run $validators in Codex." });
       if (running && getSession(running)?.status === "running") return send(res, 409, { error: "A council is already in session. Wait for its verdict." });
-      const { prompt, mode } = await readJson(req);
-      if (!prompt || prompt.trim().length < 10) return send(res, 400, { error: "Give the council a real decision (at least a sentence)." });
-      const s = startCouncil(prompt.trim().slice(0, 4000), mode === "quick" ? "quick" : "full");
+      if (!env("ANTHROPIC_API_KEY")) return send(res, 503, { error: "The API runner needs an ANTHROPIC_API_KEY." });
+      let input = await readJson(req);
+      if (input.questionId) {
+        const saved = listQuestions().find(q => q.id === input.questionId);
+        if (!saved) throw invalid('Saved question not found.');
+        input = { ...saved, questionId: saved.id };
+      }
+      const { prompt, mode, seats, questionId } = input;
+      if (typeof prompt !== 'string' || prompt.trim().length < 10 || prompt.length > 4000) return send(res, 400, { error: "Give the council a real decision (at least a sentence)." });
+      const s = startCouncil(prompt.trim().slice(0, 4000), mode === "quick" ? "quick" : "full", { seats, questionId });
       running = s.id;
       return send(res, 200, { id: s.id });
     }
@@ -73,12 +99,13 @@ const server = http.createServer(async (req, res) => {
     }
     // static
     const file = path.normalize(path.join(PUBLIC, p === "/" ? "index.html" : p));
-    if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, "Not found", "text/plain");
+    if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, "Not found", "text/plain");
     res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     fs.createReadStream(file).pipe(res);
   } catch (e) {
-    send(res, 500, { error: String(e.message || e) });
+    send(res, e.status || 500, { error: e.status ? e.message : "The local server could not complete this request." });
+    if (!e.status) console.error(e);
   }
 });
 
-server.listen(PORT, "127.0.0.1", () => console.log(`Roast Room on http://localhost:${server.address().port} (${RUNNER === "api" ? "viewer + API runner" : "viewer: run $roastroom in Codex or /roast-room in Claude Code"})`));
+server.listen(PORT, "127.0.0.1", () => console.log(`The Validators on http://localhost:${server.address().port} (${RUNNER === "api" ? "viewer + API runner" : "viewer: run $validators in Codex or /roast-room in Claude Code"})`));

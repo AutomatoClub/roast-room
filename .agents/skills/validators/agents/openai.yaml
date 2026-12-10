@@ -1,0 +1,4 @@
+interface:
+  display_name: "The Validators"
+  short_description: "Test a decision with your chosen validator panel"
+  default_prompt: "Use $validators to run my saved question with its selected panel and save a scored report."

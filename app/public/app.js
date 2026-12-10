@@ -1,3 +1,4 @@
+import { initWorkspace } from "./workspace.js";
 import { downloadVerdictPdf } from "./pdf.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -17,11 +18,11 @@ const EXAMPLE = "I run a coaching business at $30k a month with 15 clients at $2
 const GUIDE = `
   <div class="guide">
     <div class="guide-sec">
-      <h4>How to use the Roast Room</h4>
+      <h4>How to use The Validators</h4>
       <ol>
-        <li><span>Open this folder in Codex (or Claude Code).</span></li>
-        <li><span>In Codex, type <code>$roastroom</code> and your decision. In Claude Code, use <code>/roast-room</code>.</span></li>
-        <li><span>Pick your advisors (the Chair recommends a board) and answer its questions. Then watch the council argue it out here.</span></li>
+        <li><span>Write a question and choose 1–9 validators in Questions.</span></li>
+        <li><span>Click <b>Prepare in Codex</b>, then paste the saved-question command into Codex with this folder open.</span></li>
+        <li><span>Your chosen panel will debate the decision here. Add a custom perspective using <b>Validators</b>.</span></li>
         <li><span>When the verdict lands, download it as a PDF.</span></li>
       </ol>
     </div>
@@ -40,18 +41,18 @@ const GUIDE = `
     <div class="guide-sec">
       <h4>Example</h4>
       <div class="example">
-        <p><code>$roastroom</code> ${EXAMPLE.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>
+        <p><code>$validators</code> ${EXAMPLE.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>
         <button class="ghost" type="button" data-copy-example>Copy this example</button>
       </div>
     </div>
     <div class="guide-sec">
       <h4>Good to know</h4>
       <ul>
-        <li><span><b>Pick your council:</b> the Chair recommends the advisors that fit your question and asks you to confirm. Add or drop anyone.</span></li>
-        <li><span><b>Full council:</b> 5 to 7 advisors, 3 rounds. For big calls that are hard to undo.</span></li>
-        <li><span><b>Quick:</b> add <code>--quick</code> for 4 advisors and 2 rounds. Uses far less of your plan.</span></li>
+        <li><span><b>Pick your council:</b> each saved question keeps its own selected panel. Add or remove people in Questions.</span></li>
+        <li><span><b>Full council:</b> your selected validators, 3 rounds. For big calls that are hard to undo.</span></li>
+        <li><span><b>Quick:</b> your selected validators and 2 rounds, with a vote round for substantial disagreement or likely ruin.</span></li>
         <li><span><b>Every council is saved.</b> Open Past sessions to replay one or download its PDF.</span></li>
-        <li><span><b>Change your board:</b> use <code>$roastroom board</code> in Codex. Claude Code also includes <code>/newroaster</code> for adding advisors.</span></li>
+        <li><span><b>Change your board:</b> open <b>Validators</b> to add or edit a custom perspective, then assign it to a question.</span></li>
       </ul>
     </div>
   </div>`;
@@ -97,6 +98,8 @@ const state = {
   cards: { 1: {}, 2: {}, 3: {} }, replaying: false, verdict: null, links: [], geo: {}, setup: null, wait: null,
 };
 
+let workspace;
+
 // ------------------------------------------------------------- boot
 async function boot() {
   const r = await refreshSeats();
@@ -105,6 +108,12 @@ async function boot() {
   renderSeats(state.board);
   renderSamples();
   bindUI();
+  workspace = await initWorkspace({
+    onRefresh: refreshSeats,
+    onSelection(keys) { state.board = [...keys]; if (!state.session) renderSeats(keys); },
+    onStart: attach,
+    onPreview: reset,
+  });
   new ResizeObserver(() => { layoutStage(); drawLinks(); }).observe($("#stage"));
   startBlinking();
   reset();
@@ -258,13 +267,13 @@ function bindUI() {
   $("#guideBtn").addEventListener("click", openGuide);
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-copy-example]")) {
-      try { await navigator.clipboard.writeText("$roastroom " + EXAMPLE); toast("Copied. Paste it into Codex."); }
+      try { await navigator.clipboard.writeText("$validators " + EXAMPLE); toast("Copied. Paste it into Codex."); }
       catch { toast("Copy didn't work here. Select the text and copy it."); }
     }
     if (e.target.closest("[data-pdf]")) savePdf(e.target.closest("[data-pdf]"));
   });
   $("#historyBtn").addEventListener("click", openHistory);
-  $("#newBtn").addEventListener("click", reset);
+  $("#newBtn").addEventListener("click", () => { workspace.newQuestion(); });
   $("#verdictSheet").addEventListener("click", (e) => { if (e.target.id === "verdictSheet" || e.target.closest("[data-close]")) $("#verdictSheet").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#verdictSheet").hidden = true; });
   // Clicking the dimmed backdrop around a card, the guide, or past sessions closes it (Escape already does).
@@ -325,8 +334,9 @@ function reset() {
   hideWait();
   $("#stage").classList.remove("live");
   $("#topic").hidden = true;
-  $("#composer").hidden = state.runner !== "api";
-  $("#waiting").hidden = state.runner === "api";
+  $("#composer").hidden = true;
+  $("#waiting").hidden = false;
+  workspace?.show();
   $("#caption").hidden = true;
   $("#cruxes").hidden = true;
   $("#plate").hidden = true;
@@ -346,6 +356,7 @@ function reset() {
 
 function begin(id) {
   reset();
+  workspace?.hide();
   state.session = id;
   $("#composer").hidden = true;
   $("#waiting").hidden = true;
@@ -700,7 +711,7 @@ function openCard(seat, round) {
     <div class="card-head"><img src="${portrait(seat)}" alt=""><div><div class="label">${esc(s.pillar)}</div><h3>${esc(s.name)}</h3><p class="muted" style="margin:0">Owns the question: ${esc(s.question)}</p></div></div>
     ${rounds.length > 1 ? `<p style="margin:0 0 6px">${rounds.slice().reverse().map((x) => `<button class="ghost" data-r="${x}" style="margin-right:6px">${ROUND_NAME[x]}</button>`).join("")}</p>` : ""}
     ${c ? `<pre>${esc(c.text)}</pre>${c.quotes.length ? `<ul class="qcheck">${c.quotes.map((q) => `<li class="${q.verified ? "" : "bad"}">"${esc(shorten(q.quote, 110))}" (${q.source}) ${q.verified ? "verified in the brain" : "not found in the brain"}</li>`).join("")}</ul>` : ""}` : `<p class="muted">This seat has not spoken yet.</p>`}
-    <p class="muted" style="font-size:12px">A simulated advisor built from ${esc(s.name)}'s public work. Not the person.</p>`;
+    <p class="muted" style="font-size:12px">${s.custom ? 'A simulated perspective based on your custom profile and unverified reference notes.' : `A simulated advisor built from ${esc(s.name)}'s public work. Not the person.`}</p>`;
   $$("#cardBody [data-r]").forEach((b) => b.addEventListener("click", () => openCard(seat, Number(b.dataset.r))));
   const dlg = $("#cardDialog");
   if (!dlg.open) dlg.showModal();

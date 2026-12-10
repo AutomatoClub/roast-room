@@ -20,9 +20,13 @@ const readJson = (p) => { const t = readText(p); if (!t) return null; try { retu
 
 /** "Gary V", "garyvee", "GARY V (Marketing)", "Warren Buffett" -> seat key */
 export function seatKey(x) {
-  const t = String(x || "").toLowerCase().replace(/\(.*$/, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  const raw = String(x || "").trim().toLowerCase();
+  const exact = SEATS.find(s => [s.key, s.short.toLowerCase(), s.name.toLowerCase()].includes(raw));
+  if (exact) return exact.key;
+  const norm = value => String(value).toLowerCase().replace(/\(.*$/, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const t = norm(raw);
   if (!t) return null;
-  return SEATS.find((s) => t === s.key || t === s.short.toLowerCase() || t === s.name.toLowerCase())?.key || seatIn(t)?.key || null;
+  return SEATS.find(s => [s.key, s.short, s.name].some(v => norm(v) === t))?.key || seatIn(t)?.key || null;
 }
 
 /** Split a round file into seat cards. A card is the text under a "## <Seat>" heading
@@ -30,7 +34,7 @@ export function seatKey(x) {
  * Chair sections are dropped. */
 export function splitCards(md) {
   const heads = [...md.matchAll(/^#{2,3}[ \t]+(.+)$/gm)];
-  const seatHeads = heads.filter((h) => !/chair/i.test(h[1]) && seatKey(h[1]));
+  const seatHeads = heads.filter((h) => seatKey(h[1]));
   if (seatHeads.length) {
     return seatHeads.map((h) => {
       const next = heads.find((n) => n.index > h.index);
@@ -69,8 +73,8 @@ function normalizeSetup(c) {
   const seats = (c.seats || []).map(seatKey).filter(Boolean);
   const mode = c.mode === "quick" ? "quick" : "full";
   return {
-    title: c.title || "Roast Room", decision: c.decision || "", brief: c.brief || "", mode,
-    options, assumptions: c.assumptions || [], weights,
+    title: c.title || "The Validators", decision: c.decision || "", brief: c.brief || "", mode,
+    options, assumptions: c.assumptions || [], weights, questionId: c.questionId || null,
     seats: seats.length ? [...new Set(seats)] : defaultBoard(),
   };
 }

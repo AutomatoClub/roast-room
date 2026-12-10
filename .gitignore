@@ -16,3 +16,6 @@ sessions/*
 # Local test and export artifacts
 coverage/
 test-results/
+
+# Private validator profiles and saved questions
+.local/

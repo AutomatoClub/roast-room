@@ -1,14 +1,14 @@
 # Design brief
 
-Status: existing upstream interface retained with setup copy and PDF numeric alignment corrected; 10 December 2026.
+Status: The Validators brand and workspace added; 10 December 2026.
 
 ## Direction
 
-Retain the illustrated roundtable, advisor portraits, progress phases, debate arrows, readable cards and verdict. The owner asked to recreate the referenced product; a redesign is outside this slice. Browser title identifies the AutomatoClub adaptation. AI Automation Society artwork and attribution remain with the source and license notices.
+Retain the illustrated roundtable, advisor portraits, progress phases, debate arrows, readable cards and verdict. The owner now requested The Validators name, new logo and panel controls. The new landing workspace sits alongside the retained room. Original AI Automation Society artwork remains in the source for attribution but is replaced in active app and PDF branding.
 
 ## Content and components
 
-S-003 includes the empty state, example/history dialog, table, advisor cards, progress indicator, waiting state and final report. Setup copy explicitly shows `$roastroom` for Codex and `/roast-room` for Claude Code. The copied example targets Codex. Waiting copy does not promise that every advisor runs simultaneously. An absent vote must never display as an endorsement.
+S-003 includes the empty state, example/history dialog, table, advisor cards, progress indicator, waiting state and final report. Setup copy explains selecting a question panel and preparing an explicit `$validators` saved-question command. The copied example targets Codex. Waiting copy does not promise that every advisor runs simultaneously. An absent vote must never display as an endorsement.
 
 Use the bundled Montserrat regular, semibold and bold fonts. Preserve the existing semantic buttons, dialogs, headings and focus controls. Status and votes have text labels, not color alone. Full accessibility conformance and a mobile redesign are not claimed. Existing responsive styling is retained; observed browser checks are recorded in the implementation plan.
 
@@ -19,4 +19,12 @@ Use the bundled Montserrat regular, semibold and bold fonts. Preserve the existi
 - Complete: expose scores, objection, action steps and PDF.
 - Interrupted/error: guide back to the AI chat or session validator; do not invent a successful vote.
 
-No new image generation, logos or paid assets are required. Exact TikTok visual comparison remains Q-001.
+The new vector logo is drawn in SVG; no image-generation service or paid asset is used. Exact TikTok visual comparison remains Q-001.
+
+## New workspace / F-006–F-009
+
+A mint (#55d6be) checkmark and two small dots form a compact V symbol. A stacked “The Validators” wordmark replaces the old logo; the PDF draws the same mark as vectors. The interface uses dark slate surfaces, mint selected states and local Montserrat typography.
+
+Desktop: saved questions at left, decision form in the middle, searchable validator cards at right. Smaller widths collapse to two columns and then one. Selection has a checkmark and count, not color alone. Cards show existing portraits or custom initials; the room retains its animated fallback busts. Custom library editing uses a native dialog, visible labels and focus outlines. Feedback distinguishes unsaved, saved, prepared and running states.
+
+Full accessibility certification is not claimed. Verification covers keyboard-addressable form controls and browser inspection at available viewport sizes. The logo source is `app/public/brand/validators-logo.svg`; the favicon/table mark is `validators-symbol.svg`.

@@ -129,7 +129,7 @@ test("loopback viewer serves examples and rejects API execution without a key", 
   const seats = await (await fetch(`${base}/api/seats`)).json();
   assert.equal(seats.runner, "viewer");
   assert.equal(seats.seats.length, loadRoster().length);
-  assert.equal((await fetch(`${base}/api/council`, { method: "POST", body: JSON.stringify({ prompt: "Do not run a real council" }) })).status, 403);
+  assert.equal((await fetch(`${base}/api/council`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt: "Do not run a real council" }) })).status, 403);
   const sessions = await (await fetch(`${base}/api/sessions`)).json();
   assert.equal(sessions.sessions.filter((s) => s.id.includes("example")).length >= 1, true);
   const replay = await (await fetch(`${base}/api/sessions/${sample}`)).json();
@@ -147,7 +147,7 @@ test("loopback viewer serves examples and rejects API execution without a key", 
   assert.equal((await fetch(`${base}/api/sessions/missing-session`)).status, 404);
   assert.equal((await fetch(`${base}/.env`)).status, 404);
   const html = await (await fetch(base)).text();
-  assert.ok(html.includes("$roastroom"));
+  assert.ok(html.includes("The Validators"));
   assert.equal(html.includes("fonts.googleapis.com"), false);
   assert.equal((await fetch(`${base}/brand/fonts/Montserrat-Regular.ttf`)).status, 200);
 });

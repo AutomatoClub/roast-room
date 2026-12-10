@@ -19,3 +19,15 @@ The OS user and local AI workspace can read/write local session files. The loopb
 No automatic retention or deletion policy is imposed. Users can archive their own local reports. No remote storage, third-party analytics or session sync is added. A source publication does not authorize publishing real business session data.
 
 Old `events.json` examples remain readable. File-based sessions are checked by `validate:session`; missing recommended options in old verdict JSON fall back to computed scores. Newly generated councils supply explicit seat weights and unique IDs. Full mode now requires all three rounds; an incomplete old session may require repair rather than being treated as complete.
+
+## Private workspace entities / F-007–F-009
+
+| Entity | Fields and relationships | Operations |
+|---|---|---|
+| E-006 Custom validator | `.local/validators.json`: key/slug, custom flag, name, stable short, initials, pillar, question, perspective, principles, knowledge, sources[], color, createdAt/updatedAt | POST `/api/validators` creates or edits custom records; GET `/api/seats` merges them with E-001. No tracked agent/brain file is generated. |
+| E-007 Saved question | `.local/questions.json`: id (`q-UUID`), title, prompt, mode, seats[] of E-001/E-006 keys, createdAt/updatedAt | GET/POST `/api/questions`; explicit save and prepare. No implicit execution. |
+| E-008 Run association | Optional `questionId` in E-002 setup/event | Links a run to its saved question. Runs still use unique session folders; editing a question does not rewrite an old result. |
+
+No destructive delete UI is added. A new clone starts with an empty private workspace. Maximums: 100 custom profiles, 500 questions, 9 selected seats, 12 source URLs, 4,000 question characters and 16,000 reference-note characters. Invalid records produce a 400 response; cross-site writes 403; non-JSON writes 415. Custom names/keys are stable for round parsing after edits. Current profile content is loaded at run time, so editing a profile affects future runs of saved questions.
+
+`VALIDATORS_DATA_DIR` is a server-side override for isolated tests or a private directory. It is not a request parameter. Atomic writes do not implement shared-database concurrency. Retention remains user-controlled; no upload or backup service is enabled.
