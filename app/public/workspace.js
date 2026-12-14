@@ -1,3 +1,4 @@
+import { initHandoff } from './handoff.js';
 import { initVoice } from './voice.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = s => document.querySelector(s);
@@ -7,7 +8,8 @@ async function request(url, body) {
   if (!r.ok) throw new Error(data.error || 'Could not save your changes.');
   return data;
 }
-export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview }) {
+export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview, onReport }) {
+  const openHandoff=initHandoff({onReport});
   let catalog = [], selected = [], questions = [], current = null, dirty = false, runner, hasKey, busy = false;
   const root = document.createElement('section');
   root.id = 'workspace'; root.className = 'workspace';
@@ -24,9 +26,9 @@ export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview
         <div class="ws-modes"><label><input type="radio" name="questionMode" value="full" checked> Full <small>3 rounds</small></label><label><input type="radio" name="questionMode" value="quick"> Quick <small>2–3 rounds</small></label></div>
         <p class="field-note">Both modes use every validator you select.</p>
         <label>External research<select id="questionResearch"><option value="focused">Focused — check the decisive facts</option><option value="deep">Deep — investigate every validator’s angle</option><option value="none">None — stored knowledge and your brief</option></select></label>
-        <p class="field-note" id="researchHelp">Each validator investigates relevant evidence before answering. Research runs through Codex.</p>
-        <div class="ws-actions"><button class="convene" type="submit" id="prepareQuestion">Prepare in Codex <span aria-hidden="true">↗</span></button><button class="ghost" type="button" id="saveQuestion">Save question</button><button class="ghost" type="button" id="runQuestion" hidden>Run with API</button></div>
-        <p class="field-note" id="runnerNote">Prepare saves your question and gives you a command to run in Codex.</p>
+        <p class="field-note" id="researchHelp">Each validator investigates relevant evidence before answering. Research runs in your chosen chat when its tools are available.</p>
+        <div class="ws-actions"><button class="convene" type="submit" id="prepareQuestion">Continue in my AI chat</button><button class="ghost" type="button" id="saveQuestion">Save question</button><button class="ghost" type="button" id="runQuestion" hidden>Run with API</button></div>
+        <p class="field-note" id="runnerNote">Use your ChatGPT or Claude subscription. Download the brief, open your chat and bring its result back here.</p>
         <p class="ws-error" id="questionError" role="alert"></p>
         <div class="handoff" id="questionHandoff" hidden><span class="eyebrow">Ready for Codex</span><p>Paste this into Codex with this repository open. Your selected panel is saved.</p><code id="questionCommand"></code><button class="ghost" type="button" id="copyCommand">Copy command</button><p class="field-note">Preparing does not start a run. The room will open automatically when the council starts writing its session.</p></div>
       </form>
@@ -40,7 +42,7 @@ export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview
   function markDirty() { dirty = true; $('#saveState').textContent = 'Unsaved changes'; $('#questionHandoff').hidden = true; feedback(); }
   function remember(id) { try { localStorage.setItem('validators-question', id || ''); } catch {} }
   function renderQuestions() {
-    $('#questionList').innerHTML = questions.length ? questions.map(q => `<button type="button" class="question-item ${q.id === current ? 'current' : ''}" data-question="${esc(q.id)}"><strong>${esc(q.title)}</strong><span>${q.seats.length} validators · ${esc(q.mode)} · ${esc(q.researchMode || "focused")} research</span></button>`).join('') : '<p class="field-note empty-questions">Your saved questions will appear here. Each keeps its own panel.</p>';
+    $('#questionList').innerHTML = questions.length ? questions.map(q => `<button type="button" class="question-item ${q.id === current ? 'current' : ''}" data-question="${esc(q.id)}"><strong>${esc(q.title)}</strong><span>${q.seats.length} validator${q.seats.length === 1 ? "" : "s"} · ${esc(q.mode)} · ${esc(q.researchMode || "focused")} research</span></button>`).join('') : '<p class="field-note empty-questions">Your saved questions will appear here. Each keeps its own panel.</p>';
   }
   function renderSelection() {
     const term = $('#validatorSearch').value.toLowerCase();
@@ -51,6 +53,7 @@ export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview
   }
   async function refresh() {
     const r = await onRefresh(); catalog = r.seats; runner = r.runner; hasKey = r.hasKey;
+    if(r.hosted){$('.local-note').textContent='Saved to your signed-in private workspace.';}
     return r;
   }
   function show() { root.hidden = false; document.querySelector('main').hidden = true; }
@@ -62,7 +65,7 @@ export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview
     selected = [...(q?.seats || catalog.filter(s => s.default).map(s => s.key))];
     if (!q) selected = [...defaults];
     $('#questionResearch').value = q?.researchMode || 'focused'; updateRunner();
-    dirty = false; remember(current); $('#saveState').textContent = q ? 'Saved on this Mac' : 'New question';
+    dirty = false; remember(current); $('#saveState').textContent = q ? (runner === 'handoff' ? 'Saved to your private workspace' : 'Saved on this Mac') : 'New question';
     $('#questionHandoff').hidden = true; feedback(); renderSelection(); renderQuestions(); show();
   }
   function mayLeave() { return !dirty || window.confirm('Discard the unsaved changes to this question?'); }
@@ -73,8 +76,9 @@ export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview
     const { question } = await request('/api/questions', data);
     current = question.id; dirty = false; remember(current);
     questions = [question, ...questions.filter(q => q.id !== current)]; renderQuestions();
-    $('#saveState').textContent = 'Saved on this Mac'; feedback();
-    if (prepare) { $('#questionCommand').textContent = `$validators run saved question ${current}`; $('#questionHandoff').hidden = false; }
+    $('#saveState').textContent = runner === 'handoff' ? 'Saved to your private workspace' : 'Saved on this Mac'; feedback();
+    if (prepare) await openHandoff(question,catalog);
+
     return question;
   }
   async function action(fn) {
@@ -86,7 +90,7 @@ export async function initWorkspace({ onSelection, onRefresh, onStart, onPreview
   function updateRunner() {
     const mode = $('#questionResearch').value;
     $('#runQuestion').disabled = mode !== 'none';
-    $('#researchHelp').textContent = mode === 'deep' ? 'Each validator investigates alternatives, conflicting evidence and practical constraints. More thorough; uses more time and Codex capacity.' : mode === 'focused' ? 'Each validator checks the few facts most likely to change the decision. Research runs through Codex.' : 'Uses stored perspectives and your brief. No elective web research is claimed.';
+    $('#researchHelp').textContent = mode === 'deep' ? 'Each validator investigates alternatives, conflicting evidence and practical constraints. More thorough; uses more time and your chat plan’s capacity.' : mode === 'focused' ? 'Each validator checks the few facts most likely to change the decision. Research runs in your chosen chat when its tools are available.' : 'Uses stored perspectives and your brief. No elective web research is claimed.';
     if (runner === 'api' && hasKey) $('#runnerNote').textContent = mode === 'none' ? 'Run with API starts a paid, unresearched Anthropic council.' : 'Prepare in Codex supports research. The separate API runner has no browsing tools.';
   }
   $('#questionForm').addEventListener('input', () => { markDirty(); updateRunner(); });

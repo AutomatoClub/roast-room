@@ -10,7 +10,7 @@ export function initVoice({ button, onTranscript }) {
     <p id="voiceError" class="ws-error" role="alert"></p><button type="button" class="ghost" id="voiceCancel">Cancel</button>`;
   document.body.append(dialog);
   const $ = selector => dialog.querySelector(selector);
-  let generation = 0, recording = null, controller = null, phase = 'idle';
+  let generation = 0, recording = null, controller = null, phase = 'idle', provider = 'local-whisper', audioURL = null;
   const message = text => { $('#voiceStatus').textContent = text; };
   function controls(next) {
     phase = next;
@@ -30,6 +30,8 @@ export function initVoice({ button, onTranscript }) {
     if (item.context && item.context.state !== 'closed') await item.context.close().catch(() => {});
   }
   function cancel() {
+    if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null;}
+    dialog.querySelector('#audioDownload')?.remove();
     generation++; controller?.abort(); controller = null;
     const item = recording; recording = null; void release(item);
     $('#voiceTranscript').value = ''; controls('idle');
@@ -41,7 +43,8 @@ export function initVoice({ button, onTranscript }) {
     try {
       const response = await fetch('/api/voice');
       if (!response.ok) throw new Error('The voice feature needs the updated local server. Save your question before reloading after the update.');
-      const status = await response.json(); if (token !== generation) return;
+      const status = await response.json(); if (token !== generation) return; provider=status.provider;
+      $('#voiceStop').textContent=provider==='chat-handoff'?'Stop and review audio':'Stop and transcribe';
       const supported = Boolean(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode && window.AudioContext);
       $('#voiceStart').disabled = !status.ready || !supported;
       $('#voiceUpload').disabled = !status.ready || !window.AudioContext;
@@ -94,6 +97,14 @@ export function initVoice({ button, onTranscript }) {
     finally { if (token === generation) controller = null; }
   }
   async function transcribe(samples, rate, token) {
+    if(provider==='chat-handoff'){
+      if(token!==generation)return;
+      if(audioURL)URL.revokeObjectURL(audioURL);
+      audioURL=URL.createObjectURL(new Blob([encodeWav(samples,rate)],{type:'audio/wav'}));
+      dialog.querySelector('#audioDownload')?.remove();
+      const a=document.createElement('a');a.id='audioDownload';a.href=audioURL;a.download='validators-idea.wav';a.className='ghost';a.textContent='Download recorded idea';$('#voiceReview').prepend(a);
+      $('#voiceTranscript').value='';controls('review');message('Microphone off. Download the audio and transcribe it in a supported app, then paste and review its transcript below. ChatGPT audio support depends on model and plan; desktop dictation is another option. The website has not uploaded this audio.');return;
+    }
     controller = new AbortController(); controls('transcribing'); message('Transcribing locally… The microphone is off.');
     const response = await fetch('/api/transcribe?language=' + encodeURIComponent($('#voiceLanguage').value), { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: encodeWav(samples, rate), signal: controller.signal });
     const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Transcription failed.');

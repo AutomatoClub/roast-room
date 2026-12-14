@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Validators · AutomatoClub</title>
+  <title>The Boardroom · AutomatoClub</title>
   <link rel="icon" href="/brand/validators-symbol.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/boardroom.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="/brand/validators-logo.svg" alt="The Validators">
+      <img class="brand-logo" src="/brand/validators-logo.svg" alt="The Boardroom">
 
     </div>
     <ol class="stepper" id="stepper" aria-label="Council progress">
@@ -29,6 +30,7 @@
       <button class="ghost" type="button" data-open-library>Validators</button>
       <button class="ghost" id="guideBtn" type="button">How it works</button>
       <button class="ghost" id="researchBtn" type="button" hidden>Research evidence</button>
+      <button class="ghost" id="chatResultsBtn" type="button">Chat results</button>
       <button class="ghost" id="historyBtn" type="button">Past sessions</button>
       <button class="ghost" id="newBtn" type="button" hidden>New question</button>
     </div>
@@ -43,9 +45,10 @@
   </div>
 
   <main class="layout">
+    <div class="meeting-status" role="status" aria-live="polite"><span><b id="meetingPhase">Boardroom ready</b><small id="meetingResearch">Research has not started</small></span><span id="meetingSpeaker">Choose your panel</span><span id="meetingNext">Next: prepare your question</span></div>
     <section class="stage-wrap" aria-label="The council table">
       <div class="stage" id="stage">
-        <div class="wall" aria-hidden="true"></div>
+        <div class="wall" aria-hidden="true"><div class="city-window"><div class="skyline"></div><div class="window-frame"></div></div><div class="room-floor"></div></div>
         <div class="spot" id="spot" aria-hidden="true"></div>
         <div id="seats"></div>
         <div class="table" id="table" aria-hidden="true"><img class="etch" src="/brand/validators-symbol.svg" alt=""></div>

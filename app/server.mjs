@@ -1,3 +1,4 @@
+import {listChatReports, saveChatReport} from "./lib/chat-reports.mjs";
 import { personaKnowledge } from "./lib/knowledge.mjs";
 import { RESEARCH_MODES } from "./lib/research.mjs";
 import { voiceStatus, transcribeAudio, MAX_AUDIO_BYTES } from './lib/voice.mjs';
@@ -31,7 +32,7 @@ function send(res, code, body, type = "application/json") {
 
 async function readJson(req) {
   let raw = "";
-  for await (const c of req) { raw += c; if (raw.length > 1e5) throw Object.assign(new Error("Request is too large."), { status: 413 }); }
+  for await (const c of req) { raw += c; if (raw.length > 2e5) throw Object.assign(new Error("Request is too large."), { status: 413 }); }
   try { return raw ? JSON.parse(raw) : {}; } catch { throw invalid("Request must be valid JSON."); }
 }
 
@@ -53,8 +54,9 @@ const server = http.createServer(async (req, res) => {
       if ((req.headers.origin && req.headers.origin !== `http://${host}`) || req.headers['sec-fetch-site'] === 'cross-site') return send(res, 403, { error: 'Open the local app to make changes.' });
       const expected = p === '/api/transcribe' ? /^audio\/wav(?:;|$)/i : /^application\/json(?:;|$)/i;
       if (!expected.test(req.headers['content-type'] || '')) return send(res, 415, { error: p === '/api/transcribe' ? 'A WAV recording is required.' : 'JSON requests are required.' });
-      if (!['/api/questions', '/api/validators', '/api/council', '/api/transcribe', '/api/recommendations'].includes(p)) return send(res, 405, { error: 'Method not allowed.' });
+      if (!['/api/questions', '/api/validators', '/api/council', '/api/transcribe', '/api/recommendations', '/api/chat-reports'].includes(p)) return send(res, 405, { error: 'Method not allowed.' });
     }
+    if (p === '/api/chat-reports') return send(res, 200, req.method === 'POST' ? saveChatReport(await readJson(req)) : { reports:listChatReports() });
     if (p === '/api/voice' && req.method === 'GET') return send(res, 200, await voiceStatus());
     if (p === '/api/recommendations' && req.method === 'POST') return send(res, 200, recommendValidators((await readJson(req)).prompt, loadRoster()));
     if (p === '/api/transcribe' && req.method === 'POST') {
@@ -136,4 +138,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, "127.0.0.1", () => console.log(`The Validators on http://localhost:${server.address().port} (${RUNNER === "api" ? "viewer + API runner" : "viewer: run $validators in Codex or /roast-room in Claude Code"})`));
+server.listen(PORT, "127.0.0.1", () => console.log(`The Boardroom on http://localhost:${server.address().port} (${RUNNER === "api" ? "viewer + API runner" : "viewer: run $validators in Codex or /roast-room in Claude Code"})`));

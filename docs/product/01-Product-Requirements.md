@@ -1,5 +1,9 @@
 # Product requirements
 
+## Current scope — 14 December 2026
+
+The Boardroom is now hosted privately at https://boardroom.digital3x.com. The dated 14 December sections below supersede earlier local-only scope and roundtable decisions. Existing local council execution remains supported. The current online path uses a client-controlled ChatGPT/Claude brief and structured-result handoff, with no API credentials or automatic access to external chats.
+
 Status: The Validators workspace implemented; 10 December 2026.
 
 ## Intent and evidence
@@ -28,7 +32,7 @@ Open questions: Q-001 and Q-002 in the [implementation plan](06-Implementation-P
 
 The owner requested Simon Sinek. F-002 now includes a sourced Simon Sinek seat, available by key `sinek` and added to the default board as an eighth member. Other advisors remain available. His eight-file profile was subsequently enriched to 17 indexed sources, with distinct source notes, practical applications and limits. [Advisor handoff](../advisors/simon-sinek.md).
 
-## The Validators workspace — 10 December 2026
+## The Boardroom workspace — 10 December 2026
 
 The owner requested a new name/logo, custom characters defined by attributes and information, and a different validator selection for each question.
 
@@ -50,3 +54,14 @@ F-010 / AC-010: the owner chooses Focused or Deep research per question. Tool-en
 The owner requested recording an idea, automatic transcription and a suggested validator panel that remains editable. F-013 / AC-013: an explicit microphone action records up to three minutes; stop turns the microphone off before local transcription; the user reviews and edits the transcript before appending it to the question. Cancel discards the draft audio; existing question text is preserved. An audio-file alternative supports browsers without microphone access. F-014 / AC-014: accepting a transcript suggests up to five validators with reasons; typed questions can request the same suggestion. The user can change any seat before saving or running, and the final exact selection is preserved. The initial recommender uses local topic matching, not an LLM or an assertion of optimal expertise. Recording and suggestions do not start a council.
 
 Assumption: the initial release remains a local Mac app. The user mentioned clients, but this request does not establish a public multi-user deployment or consent to send client recordings to a cloud transcription service.
+
+## Boardroom and subscription handoff — 14 December 2026
+
+User-confirmed: elongated directors’ table, window and city view; preserve 1–9 chosen validators, voice review, custom profiles and focused/deep research. Execution uses the client’s existing ChatGPT or Claude chat subscription, not API billing.
+
+- F-015 / AC-015: perspective room with 1, 5 and 9 readable seats; captions in a separate reading area; explicit speaker, research state, disagreement and next action; no horizontal page overflow at 390px. Keyboard users can inspect each seat.
+- F-016 / AC-016: prepare a portable brief with the exact selected profiles and research depth; documented desktop links prefill a launch instruction; web opens the chosen service with copy fallback. Sending remains the client’s action. Never claim a launch started research or a callback completed.
+- F-017 / AC-017: import a bounded structured report tied to the saved question and exact selected panel; reject malformed, mismatched and unsafe input; show source links and uncertainty, distinguishing structural validation from factual verification.
+- F-018 / AC-018: owner-private hosted preview independent of the Mac, authenticated per-user persistent records, no AI credentials, honest hosted voice behavior. Unfamiliar-user and second-physical-device checks must be reported as untested unless observed.
+
+Pre-build evidence: the live local room has a five-person completed council, a round table and overlapping scene/report layers; header controls exceed the available width. Current API rejects non-loopback hosts; records and Whisper use local files/processes. The website cannot read the client’s separate chat session. Owner subsequently approved owner-only publication; client audience remains separately configured.

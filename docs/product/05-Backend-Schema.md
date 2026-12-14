@@ -1,5 +1,9 @@
 # Backend schema and data ownership
 
+## Current scope — 14 December 2026
+
+The Boardroom is now hosted privately at https://boardroom.digital3x.com. The dated 14 December sections below supersede earlier local-only scope and roundtable decisions. Existing local council execution remains supported. The current online path uses a client-controlled ChatGPT/Claude brief and structured-result handoff, with no API credentials or automatic access to external chats.
+
 Status: existing local file model retained; 10 December 2026.
 
 A relational database is not applicable: this release is a single-user local viewer. Persistent data is filesystem-based. The authoritative interchange contract is [.claude/skills/roast-room/references/live-room.md](../../.claude/skills/roast-room/references/live-room.md), reused rather than duplicated.
@@ -43,3 +47,13 @@ The watcher emits a research event before Round 1. Legacy sessions without the f
 Audio exists in browser memory during capture and in an isolated temporary directory for local inference. POST /api/transcribe accepts canonical audio/wav plus a language query; returns text, approximate seconds and provider=local-whisper. The server deletes the temporary audio/output in a finally block; it does not log or persist the recording or transcript. A process/OS crash can leave a temporary directory, so deletion is a normal completion guarantee rather than secure erasure. The selected file in an upload remains the user's original file. Models are stored under ignored .local/models, not committed.
 
 Accepted text becomes the ordinary E-007 prompt only after review; saving is still explicit. No audio column or new durable transcript entity is added. POST /api/recommendations returns ephemeral seat keys/reasons/method/fallback/note. Only the user's final seats[] are persisted through the existing question route. No external audio provider or account is configured.
+
+## E-011 Imported chat report and hosted ownership — 14 December 2026
+
+Local reports live in ignored `.local/chat-reports.json` with atomic replacement and 0600 permissions. Each record contains id, questionId, title, exact seat keys, importedAt and a sanitized report. The report carries version=1, questionRevision, researchStatus/limitations, sources, one position per selected seat, and verdict/call/nextAction/stopIf. Source URLs are displayed safely but never fetched by the import route. No external chat session tokens are stored.
+
+Hosted D1 uses `records(user_id,kind,id,body,updated_at)` with compound primary key (user_id,kind,id); kind is question, validator or report. Identity comes only from the hosting authentication boundary, never the request body. Every SELECT and write includes user_id. No cross-user record lookup, shared client workspace or public sharing is implemented. Bundled profiles are application reference data; custom profiles belong to their signed-in creator.
+
+Record limits: 500 questions, 100 custom profiles and 1000 imports per workspace. Saved records persist until an explicit future deletion workflow; no automatic deletion policy is claimed. Hosted audio remains browser memory until discarded/downloaded; it is not stored in D1. Downloaded files remain under the client’s control. Local records are not automatically migrated online.
+
+Question revisions advance only when normalized title, prompt, mode, research depth or exact ordered panel changes. Reopening or saving identical content preserves the revision so a previously exported brief remains importable after a reload.

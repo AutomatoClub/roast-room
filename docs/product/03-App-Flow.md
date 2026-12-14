@@ -1,5 +1,9 @@
 # App flow
 
+## Current scope — 14 December 2026
+
+The Boardroom is now hosted privately at https://boardroom.digital3x.com. The dated 14 December sections below supersede earlier local-only scope and roundtable decisions. Existing local council execution remains supported. The current online path uses a client-controlled ChatGPT/Claude brief and structured-result handoff, with no API credentials or automatic access to external chats.
+
 Status: implemented local flow; 10 December 2026.
 
 ## Interfaces
@@ -45,3 +49,11 @@ Question editor → Record idea → local availability and browser check → lan
 ## FLOW-012: choose a suggested panel / F-014 / S-005
 
 Use transcript or Suggest validators on a typed question → topic-based panel and visible reasons → adjust checkboxes → Save or Prepare in Codex. Accepting a transcript also supplies a draft title if empty. Suggestions are never a run action. Responses to an old question or an edited panel are not applied. Custom profiles participate through their expertise text.
+
+## FLOW-013 / S-008 — Continue with a chat subscription
+
+Write/record idea → review transcript → choose exact panel/research depth → Continue in my AI chat saves the question → download portable brief → select ChatGPT/Claude → open desktop draft or web chat → attach brief, review, Send → use that chat’s available research tools → return with JSON file/text → validate → inspect verdict, challenges, sources and next action → reopen through Chat results.
+
+A blocked desktop protocol has a web alternative, not a claim that the desktop opened. Missing attachment is explicitly requested by the launch prompt. Clipboard denial leaves selectable instructions. Malformed JSON, changed question revision, unknown seats and invalid references produce visible errors and preserve the pasted result for correction. The page labels launch state as waiting for the user’s chat result; it never simulates live research.
+
+FLOW-014: hosted voice records locally, provides WAV download, and accepts a reviewed pasted transcript. Audio support is model/plan dependent; no assumption that Claude supports uploaded audio. The existing Mac path continues automatic Whisper transcription.

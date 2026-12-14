@@ -1,3 +1,4 @@
+import { reportHTML } from "./handoff.js";
 import { renderResearch } from "./research-view.js";
 import { initWorkspace } from "./workspace.js";
 import { downloadVerdictPdf } from "./pdf.js";
@@ -19,12 +20,12 @@ const EXAMPLE = "I run a coaching business at $30k a month with 15 clients at $2
 const GUIDE = `
   <div class="guide">
     <div class="guide-sec">
-      <h4>How to use The Validators</h4>
+      <h4>How to use The Boardroom</h4>
       <ol>
         <li><span>Write a question and choose 1–9 validators in Questions.</span></li>
-        <li><span>Click <b>Prepare in Codex</b>, then paste the saved-question command into Codex with this folder open.</span></li>
-        <li><span>Your chosen panel will debate the decision here. Add a custom perspective using <b>Validators</b>.</span></li>
-        <li><span>When the verdict lands, download it as a PDF.</span></li>
+        <li><span>Click <b>Continue in my AI chat</b>. Download your brief and open ChatGPT or Claude.</span></li>
+        <li><span>Attach the brief, review and send it in your chat. Return here to import its result. Add custom perspectives using <b>Validators</b>.</span></li>
+        <li><span>Open Chat results to revisit an imported decision. Local live councils also support PDF export.</span></li>
       </ol>
     </div>
     <div class="guide-sec">
@@ -42,7 +43,7 @@ const GUIDE = `
     <div class="guide-sec">
       <h4>Example</h4>
       <div class="example">
-        <p><code>$validators</code> ${EXAMPLE.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>
+        <p>${EXAMPLE.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>
         <button class="ghost" type="button" data-copy-example>Copy this example</button>
       </div>
     </div>
@@ -52,7 +53,7 @@ const GUIDE = `
         <li><span><b>Pick your council:</b> each saved question keeps its own selected panel. Add or remove people in Questions.</span></li>
         <li><span><b>Full council:</b> your selected validators, 3 rounds. For big calls that are hard to undo.</span></li>
         <li><span><b>Quick:</b> your selected validators and 2 rounds, with a vote round for substantial disagreement or likely ruin.</span></li>
-        <li><span><b>Every council is saved.</b> Open Past sessions to replay one or download its PDF.</span></li>
+        <li><span><b>Results stay available.</b> Use Chat results for imports, or Past sessions for local council replays.</span></li>
         <li><span><b>Change your board:</b> open <b>Validators</b> to add or edit a custom perspective, then assign it to a question.</span></li>
       </ul>
     </div>
@@ -113,6 +114,7 @@ async function boot() {
     onRefresh: refreshSeats,
     onSelection(keys) { state.board = [...keys]; if (!state.session) renderSeats(keys); },
     onStart: attach,
+    onReport: showChatReport,
     onPreview: reset,
   });
   new ResizeObserver(() => { layoutStage(); drawLinks(); }).observe($("#stage"));
@@ -181,7 +183,7 @@ function renderSeats(keys) {
   $("#seats").innerHTML = seats.map((s, i) => `
     <div class="seat" id="seat-${s.key}" data-seat="${s.key}" style="--d:-${(i * 1.7) % 6}s" tabindex="0" role="button" aria-label="${esc(s.name)}, ${esc(s.pillar)}. Open card.">
       <div class="think" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="bust" data-shape="base">${SHAPES.map((sh) => `<img class="${sh}" src="${portrait(s.key, sh)}" alt="" draggable="false">`).join("")}</div>
+      <span class="seat-chair" aria-hidden="true"></span><span class="seat-label">${esc(s.name)}</span><div class="bust" data-shape="base">${SHAPES.map((sh) => `<img class="${sh}" src="${portrait(s.key, sh)}" alt="" draggable="false">`).join("")}</div>
     </div>`).join("");
   $("#plates").innerHTML = seats.map((s) => `
     <div class="nameplate" id="plate-${s.key}" data-seat="${s.key}">
@@ -193,47 +195,27 @@ function renderSeats(keys) {
   startBlinking();
 }
 
-// The table is an ellipse seen from the front. Seats sit along its far edge: the
-// middle seat is farthest (higher, smaller), the end seats nearest (lower, bigger).
+// A long directors' table, viewed from the near end. Reading stays below the scene.
 function layoutStage() {
-  const stage = $("#stage");
-  const W = stage.clientWidth;
-  const narrow = matchMedia("(max-width: 820px)").matches;
-  const H = narrow ? Math.round(W * 0.62) : stage.clientHeight;
-  const cx = W / 2, cy = H * (narrow ? 0.98 : 0.9), rx = W * 0.48, ry = H * (narrow ? 0.46 : 0.42);
-  const t = $("#table");
-  Object.assign(t.style, { left: `${cx - rx}px`, top: `${cy - ry}px`, width: `${rx * 2}px`, height: `${ry * 2}px` });
-  const edge = (x) => cy - ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2));
-  // seats spread evenly along the far edge; past seven they shrink to fit
-  const n = state.table.length;
-  const xs = n === 1 ? [0.5] : state.table.map((_, i) => 0.085 + (0.83 * i) / (n - 1));
-  const fit = Math.min(1, 6 / Math.max(1, n - 1));
-  state.geo = {};
-  state.table.forEach((k, i) => {
-    const s = state.byKey[k];
-    const x = W * xs[i];
-    const d = ((x - cx) / rx) ** 2;
-    const size = H * (narrow ? 0.5 + 0.08 * d : 0.37 + 0.07 * d) * fit;
-    const bottom = edge(x) + size * 0.2;
-    const el = $(`#seat-${s.key}`);
-    Object.assign(el.style, { left: `${x - size / 2}px`, top: `${bottom - size}px`, width: `${size}px`, height: `${size}px`, zIndex: 10 + Math.round(d * 10) });
-    const pl = $(`#plate-${s.key}`);
-    pl.style.left = `${x}px`;
-    pl.style.top = `${edge(x) + H * 0.01}px`; // straddles the table edge, over the chest
-    state.geo[s.key] = { x, head: bottom - size * 0.72, top: bottom - size * 0.9, size };
+  const stage = $("#stage"), W = stage.clientWidth, mobile = W < 580;
+  const H = mobile ? 300 : Math.max(480, Math.min(610, W * .68));
+  stage.style.setProperty('--scene-height', `${H}px`);
+  stage.classList.toggle('compact-room', mobile);
+  const n=state.table.length, rows=Math.ceil((n-1)/2);
+  state.geo={};
+  state.table.forEach((key,i)=>{
+    const head=i===0, row=Math.floor((i-1)/2), side=i%2 ? -1 : 1;
+    const depth=head ? 0 : (row+1)/(rows+1);
+    const x=head ? W*.5 : W*(.5+side*(.21+depth*.15));
+    const y=head ? H*.30 : H*(.31+depth*.78);
+    const size=head ? 112 : 104+depth*16;
+    const seat=$(`#seat-${key}`),plate=$(`#plate-${key}`);
+    if(mobile){seat.removeAttribute('style');plate.removeAttribute('style');}
+    else{Object.assign(seat.style,{left:`${x-size/2}px`,top:`${y-size*.78}px`,width:`${size}px`,height:`${size}px`,zIndex:head?12:20+row});Object.assign(plate.style,{left:`${x}px`,top:`${y+size*.23}px`});}
+    state.geo[key]={x,head:y-size*.5,top:y-size*.8,size};
   });
-  const c = $("#center");
-  if (narrow) {
-    stage.style.paddingTop = `${H}px`; // the scene sits on top; captions flow below it
-  } else {
-    stage.style.paddingTop = "";
-    // the captions start below the lowest nameplate they could collide with
-    const inner = (n > 2 ? state.table.slice(1, -1) : state.table).map((k) => $(`#plate-${k}`));
-    const top = Math.max(...inner.map((p) => p.offsetTop + p.offsetHeight / 2)) + H * 0.035;
-    Object.assign(c.style, { left: `${W * 0.2}px`, width: `${W * 0.6}px`, top: `${top}px`, height: `${H - top - H * 0.09}px` });
-  }
-  const sp = state.speaking ? state.geo[state.speaking] : null;
-  if (sp) moveSpot(state.speaking);
+  $('#table').removeAttribute('style');$('#center').removeAttribute('style');stage.style.paddingTop='';
+  if(state.speaking)moveSpot(state.speaking);
 }
 
 function moveSpot(key) {
@@ -269,7 +251,7 @@ function bindUI() {
   $("#guideBtn").addEventListener("click", openGuide);
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-copy-example]")) {
-      try { await navigator.clipboard.writeText("$validators " + EXAMPLE); toast("Copied. Paste it into Codex."); }
+      try { await navigator.clipboard.writeText(EXAMPLE); toast("Copied question. Paste it into Questions."); }
       catch { toast("Copy didn't work here. Select the text and copy it."); }
     }
     if (e.target.closest("[data-pdf]")) savePdf(e.target.closest("[data-pdf]"));
@@ -330,6 +312,12 @@ const player = {
 
 // ------------------------------------------------------------- session wiring
 function reset() {
+  state.importedReport=null;
+  $(".import-room-note")?.remove();
+  $("#meetingPhase").textContent="Boardroom ready";
+  $("#meetingResearch").textContent="Research has not started";
+  $("#meetingSpeaker").textContent="Choose your panel";
+  $("#meetingNext").textContent="Next: prepare your question";
   state.es?.close();
   player.reset();
   Object.assign(state, { session: null, options: [], weights: {}, active: [], round: 0, cards: { 1: {}, 2: {}, 3: {} }, replaying: false, verdict: null, links: [], speaking: null, setup: null, wait: null });
@@ -392,6 +380,7 @@ const STEP_OF = { setup: "setup", research: "research", round1: "round1", cruxes
 const ORDER = ["setup", "research", "round1", "cruxes", "round2", "round3", "verdict"];
 
 function setStep(step) {
+  $("#meetingPhase").textContent=({setup:"Brief",research:"Research",round1:"Opening positions",cruxes:"Disagreements",round2:"Debate",round3:"Vote",verdict:"Decision ready"})[step] || step;
   const idx = ORDER.indexOf(step);
   $$(".stepper li").forEach((li) => {
     const i = ORDER.indexOf(li.dataset.step);
@@ -415,6 +404,7 @@ async function handle(ev) {
     }
     case "setup": state.setup = ev; await onSetup(ev); await player.sleep(1800); break;
     case "research":
+      $("#meetingResearch").textContent=`Research: ${ev.research.status} coverage`;
       $('#researchBody').innerHTML = renderResearch(ev.research, state.byKey);
       $('#researchBtn').hidden = false;
       feedPhase(`Research: ${ev.research.status} coverage — open Research evidence for sources and gaps`);
@@ -433,8 +423,7 @@ async function handle(ev) {
 async function onSetup(ev) {
   if (ev.seats.some((k) => !state.byKey[k])) await refreshSeats(); // a seat added since the page loaded
   // seat the default board plus anyone this council called in; past the table's limit, only this council
-  const both = [...new Set([...state.board, ...ev.seats])];
-  renderSeats(both.length <= MAX_TABLE ? both : ev.seats);
+  renderSeats(ev.seats); // A meeting shows only its exact selected panel.
   state.options = ev.options;
   state.weights = ev.weights;
   state.active = ev.seats;
@@ -507,6 +496,7 @@ function shapesFor(word) {
 function setShape(key, shape) { const b = $(`#seat-${key} .bust`); if (b) b.dataset.shape = shape; }
 
 function setSpeaker(key, target) {
+  $("#meetingSpeaker").textContent=key ? `Speaking: ${state.byKey[key]?.name || key}${target ? " · challenges " + (state.byKey[target]?.name || target) : ""}` : "Chair / no active speaker";
   state.speaking = key;
   $$(".seat").forEach((el) => { el.classList.toggle("speaking", el.dataset.seat === key); el.classList.toggle("addressed", el.dataset.seat === target); });
   $$(".nameplate").forEach((el) => el.classList.toggle("speaking", el.dataset.seat === key));
@@ -712,6 +702,7 @@ function feedCard(round, seat, parsed) {
 }
 
 function openCard(seat, round) {
+  if(state.importedReport){document.getElementById("result-"+seat)?.focus();return;}
   const s = state.byKey[seat];
   const rounds = [3, 2, 1].filter((r) => state.cards[r][seat]);
   const r = round || rounds[0];
@@ -735,6 +726,7 @@ function labelClass(l) { return /DON'T/.test(l) ? "dont" : /RESHAPE/.test(l) ? "
 
 function onVerdict(ev) {
   const v = ev.verdict;
+  $("#meetingNext").textContent="Next: read the decision and its stop conditions";
   state.verdict = ev;
   setStep("verdict");
   setSpeaker(null);
@@ -790,7 +782,7 @@ function onVerdict(ev) {
   f.className = "feed-note";
   f.innerHTML = `<b>Verdict: ${esc(v.label)}.</b> ${esc(firstSentences(clean(v.call), 160))}`;
   feedAppend(f);
-  setTimeout(() => { if (state.verdict === ev) $("#verdictSheet").hidden = false; }, 1600);
+  // Keep the room visible; the reader opens the full verdict when ready.
 }
 
 // ------------------------------------------------------------- history + replay
@@ -940,3 +932,10 @@ async function refreshUsage() {
 }
 
 boot();
+
+function showChatReport(record){
+ reset();workspace?.hide();state.importedReport=record;renderSeats(record.seats);$('#waiting').hidden=true;$('#topic').hidden=false;$('#topicTitle').textContent=record.title;$('#options').innerHTML='';$('#panelHead').textContent='Decision and evidence';$('#feed').innerHTML=reportHTML(record,state.seats);$('#meetingPhase').textContent='Imported decision';$('#meetingResearch').textContent='Research: '+record.report.researchStatus.replaceAll('_',' ')+' (reported by your chat)';$('#meetingSpeaker').textContent='Select a validator to read their position';$('#meetingNext').textContent='Next: '+record.report.verdict.nextAction;$('#newBtn').hidden=false;
+ $('#center').insertAdjacentHTML('beforeend', '<div class="import-room-note"><span class="eyebrow">Meeting record</span><h2>Your council is ready to review.</h2><p>The decision, challenges and evidence are in the reading panel. This is an imported result, not a live feed from your chat.</p><button class="ghost" id="returnFromReport">Return to questions</button></div>');
+ $('#returnFromReport').onclick=()=>location.reload();
+}
+$('#chatResultsBtn').onclick=async()=>{try{const r=await fetch('/api/chat-reports').then(r=>r.json());if(!r.reports?.length){toast('No imported chat results yet. Prepare a question to start.');return;}const dialog=document.createElement('dialog');dialog.className='handoff-dialog';dialog.innerHTML='<h2>Your chat results</h2>'+r.reports.map((r,i)=>`<p><button class="ghost" data-result="${i}">${esc(r.title)} · ${esc(r.importedAt.slice(0,10))}</button></p>`).join('')+'<button class="ghost" data-close>Close</button>';document.body.append(dialog);dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.querySelectorAll('[data-result]').forEach(b=>b.onclick=()=>{dialog.close();showChatReport(r.reports[Number(b.dataset.result)]);});dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();}catch{toast('Could not load chat results. Try again.');}};

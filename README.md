@@ -1,10 +1,16 @@
-# The Validators · AutomatoClub
+# The Boardroom · AutomatoClub
 
-A local boardroom where simulated advisors debate a business decision, challenge each other, vote and produce an actionable report. Thirteen advisor profiles ship with the project; the default board seats eight, including Simon Sinek.
+An online and local boardroom where simulated advisors help examine a business decision, challenge assumptions and produce an actionable report. Thirteen advisor profiles ship with the project; the default board seats eight, including Simon Sinek.
 
 This is an MIT-licensed adaptation of [nateherkai/roast-room](https://github.com/nateherkai/roast-room), with a Codex entry point, offline tests and stricter handling of incomplete votes. The illustrated council, advisor material and attribution are retained beneath a new question workspace and brand. [Original setup guide](UPSTREAM-README.md).
 
-## Step 1 — Get your copy
+## Online version
+
+[Open The Boardroom](https://boardroom.digital3x.com). The initial deployment is owner-only; sign in with the Site owner’s ChatGPT account (`info@digital3x.com`). No API key is needed. The website stores your questions, custom profiles and imported results separately for each signed-in user. It runs independently of the Mac.
+
+Use **Continue in my AI chat** to download a meeting brief, open ChatGPT or Claude, attach/review/send it, then return the structured result. The website cannot read or control the external chat. Your subscription’s tools and limits apply. See the [operating guide and acceptance evidence](docs/boardroom-handoff.md).
+
+## Step 1 — Get your local copy
 
 Requires Node.js 20 or newer. No npm dependencies to install.
 
@@ -36,11 +42,11 @@ Click **Past sessions** or **Watch a past council** to replay a supplied example
 2. Select **1–9 validators**. Search by name or expertise; Simon Sinek is included.
 3. Use **Validators → New validator** to add your own character, with expertise, perspective, attributes, principles, reference notes and source links. You can edit custom profiles later. Links are saved as pointers; their contents are not downloaded.
 4. Click **Save question** to keep it. Each question remembers its own panel and mode.
-5. Click **Prepare in Codex** and paste the displayed `$validators run saved question q-…` command into Codex with this repository open. Preparation saves the request; it does not start a model call.
+5. Click **Continue in my AI chat**. Download the brief, choose ChatGPT or Claude, then attach/review/send it in that chat. Paste or upload its returned JSON to view the decision. For the optional live local council, use `$validators run saved question q-…` in Codex with this repository open.
 
 Full and quick modes both honor **every selected validator**. Full has three rounds; quick has two, with a vote when disagreement or risk warrants it. **Preview room** shows the selected people around the table. **Past sessions** replays finished reports.
 
-Custom profiles and questions are stored in ignored `.local/validators.json` and `.local/questions.json`. They persist across restarts on this Mac and are not synced to GitHub. `VALIDATORS_DATA_DIR` can point to another private local directory. Built-in source profiles are unchanged by editing your custom library.
+In local mode, custom profiles and questions are stored in ignored `.local/validators.json` and `.local/questions.json`. They persist across restarts on this Mac and are not synced to GitHub. `VALIDATORS_DATA_DIR` can point to another private local directory. Built-in source profiles are unchanged by editing your custom library.
 
 If the skill picker has not refreshed, tell Codex to read `.agents/skills/validators/SKILL.md` and run the saved question ID. Claude Code can follow the same saved-question instructions with its existing council protocol.
 
@@ -69,7 +75,9 @@ The viewer makes no model calls. The council uses your Codex plan and its limits
 
 ## Step 4 — Read and revisit the result
 
-The report includes the recommended option, weighted scores, dissent, conditions, a cheap test and stop criteria. Sessions live in `sessions/<date>-<decision>-<unique-id>/`; reopen them from **Past sessions** and export the verdict as PDF.
+Imported chat reports include the recommendation, each perspective’s challenge, evidence, uncertainty, next action and stop condition. Reopen these from **Chat results**.
+
+Local live council reports additionally include weighted scores and PDF export. Sessions live in `sessions/<date>-<decision>-<unique-id>/`; reopen them from **Past sessions** and export the verdict as PDF.
 
 These are simulated perspectives, not statements or endorsements by the named people. Scores are model judgments, not evidence that customers will buy. Quote checks compare against bundled source notes; they do not independently authenticate the original sources.
 
@@ -101,13 +109,13 @@ A separate Anthropic API runner is included upstream. It is **optional, billable
 - [Reference evidence and adaptation notes](docs/reference-analysis.md)
 - [License](LICENSE), including third-party content limitations
 
-Real sessions, exported reports and secrets should stay on your machine. New session folders and `.env*` are ignored, with only the three shipped example folders allowed in Git. Ignore rules do not protect files already tracked or deliberately force-added. This repository is public; review `git status` before publishing. The server binds to `127.0.0.1`; it is not an authenticated public SaaS deployment.
+Keep private records and secrets out of the source repository. Local sessions and exports stay on your machine; hosted questions, custom personas and imported reports are stored in the Site’s per-user database. New session folders and `.env*` are ignored, with only the three shipped example folders allowed in Git. Ignore rules do not protect files already tracked or deliberately force-added. This repository is public; review `git status` before publishing. The local server binds to `127.0.0.1`. The separate `hosted/` adapter runs behind Sites authentication with owner-only access and per-user SQL records. `node hosted/build.mjs /path/to/private-site-checkout` builds a deployable Worker with bundled public persona notes; it excludes local records and credentials.
 
 ## Persona knowledge and external research
 
 In **Validators**, open a built-in person to read the actual stored brief, frameworks, principles, positions, voice, stories, books and source index, plus the new research assignment. [The persona audit](docs/persona-knowledge-audit.md) explains the logic, inventories every profile and identifies enrichment priorities.
 
-Each question now chooses **Focused** or **Deep** research. Focused checks the facts most likely to change the decision; Deep explores each validator's angle, alternatives and conflicting evidence more thoroughly. **Prepare in Codex** preserves this choice. Research runs through the tool-enabled Codex/Claude workflow before opening arguments; the room displays its progress and a **Research evidence** view with links, findings and gaps. Preparation alone does not run research.
+Each question now chooses **Focused** or **Deep** research. Focused checks the facts most likely to change the decision; Deep explores each validator's angle, alternatives and conflicting evidence more thoroughly. **Continue in my AI chat** preserves this choice. The selected chat must have suitable research tools; missing or partial research must be reported honestly. The website displays imported evidence and coverage, not live external-chat progress. The optional local council workflow still supports live research events and its **Research evidence** view.
 
 The separate API runner still has no browsing tools, so researched questions must use Codex. Its optional unresearched mode is explicitly labeled. A source index, model confidence or agreement between personas is not fresh evidence or proof of customer demand. Research reports stay in ignored local sessions. Answers should lead with the recommendation, supporting evidence, uncertainty and next action.
 
@@ -115,4 +123,4 @@ The separate API runner still has no browsing tools, so researched questions mus
 
 Choose **Record idea**, start the microphone, then **Stop and transcribe**. Review the text and use it to populate the question and suggest a panel. Existing question text is preserved. You can edit the transcript, change the panel and choose research depth before saving or running. **Suggest validators** also works for typed questions. Suggestions use local topic matching and custom-profile expertise; they are editable starting points, not a guarantee of the best panel.
 
-Transcription runs locally with Whisper.cpp. Setup, alternatives, retention and current limitations: [Voice input](docs/voice-input.md). No paid transcription or LLM call is used by these two steps. Existing council execution options are unchanged.
+In local mode, transcription runs with Whisper.cpp. Online, capture stays in browser memory: download the audio, transcribe it in a supported chat/dictation app, and paste/review the transcript. No hosted transcription API is connected. Setup, alternatives, retention and current limitations: [Voice input](docs/voice-input.md). No paid transcription or LLM call is used by these two steps. Existing council execution options are unchanged.

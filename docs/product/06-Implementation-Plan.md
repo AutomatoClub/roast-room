@@ -1,5 +1,9 @@
 # Implementation plan and verification
 
+## Current scope — 14 December 2026
+
+The Boardroom is now hosted privately at https://boardroom.digital3x.com. The dated 14 December sections below supersede earlier local-only scope and roundtable decisions. Existing local council execution remains supported. The current online path uses a client-controlled ChatGPT/Claude brief and structured-result handoff, with no API credentials or automatic access to external chats.
+
 Status: implemented and locally verified; 10 December 2026. Target: `AutomatoClub/roast-room`.
 
 ## Authoritative documents
@@ -83,3 +87,21 @@ Decision: local Whisper.cpp with the multilingual small model. Alternatives and 
 F-002 / F-011: expanded the existing eight knowledge files to 4,884 words and 17 indexed sources. All references resolve and the three retained quote anchors match the existing corpus. Read-only inspection confirmed enriched content in the knowledge reader and runtime prompt. See [advisor handoff](../advisors/simon-sinek.md). This is source enrichment and original application design, not an accuracy evaluation of generated councils.
 
 Verification completed: 26 offline tests passed using isolated session copies. The browser accepted a generated WAV, displayed the exact 11-second English transcript, automatically selected Graham/Blakely/Sinek, and preserved a manually added Buffett after save/reload. No browser console errors were observed. The microphone was not opened for automated testing. Test records remain only under ignored build/voice-verification. GitHub CI is checked after publication.
+
+## Boardroom + subscription handoff — 14 December 2026
+
+Acceptance criteria AC-015–018 were set before implementation. T-015 redesign scene and reading area; T-016 create provider-independent portable brief and supported launch links; T-017 validate and persist returned reports; T-018 host a private preview with per-user storage. FLOW-013 is prepare → download → open preferred chat → review/send → research/debate → return/import. S-008 is the handoff dialog; E-011 is the imported report.
+
+Q-003 resolved by owner: use the client’s chat subscription, not an API. Q-004 audience: owner-private initial deployment explicitly approved; inviting clients remains pending. Q-005 automatic return: no cross-app session access is assumed; manual report import is the portable first path. Q-006 hosted speech: Mac Whisper cannot run in the edge host; preserve capture and review with an explicit portable route.
+
+Evidence plan: offline contracts and ownership tests; isolated browser tasks at desktop and 390px; real desktop link prefill and one neutral chat round trip where available; hosted deploy status and authenticated persistence. No human-user study or separate physical device may be claimed from automation.
+
+Implementation evidence: 30 offline checks passed, including SQLite close/reopen persistence and two-user isolation. Browser tasks passed for the downloaded 37 KB Sinek brief, one-/five-/nine-seat rooms, keyboard seat inspection, 390px no-horizontal-overflow, structured result import and recovery after reload. The import fixture is explicitly synthetic, not a live provider response. No browser console errors were observed.
+
+Limitations: the browser automation policy blocked external desktop protocol navigation. Both links are based on official vendor documentation, but desktop handoff remains unverified. A real ChatGPT web subscription response subsequently passed the full brief → attachment → response JSON → local import → reload/reopen test. Human usability participants and another physical device were not available. Hosted production sign-in, question save/reload and recovery across the platform and custom-domain URLs passed. DNS and HTTPS are active.
+
+Owner confirmed the name The Boardroom and target boardroom.digital3x.com, then explicitly approved the Digital3x private Site repository connection, owner-only deployment, per-user storage and this subdomain’s DNS changes. Automatic approval review had rejected the connection twice before that explicit confirmation; no bypass was used.
+
+Authoritative documents remain these six files. F-015→AC-015→S-003/T-015; F-016→AC-016→FLOW-013/S-008/NFR-016/T-016; F-017→AC-017→E-011/NFR-017/T-017; F-018→AC-018→FLOW-014/NFR-015/E-011/T-018.
+
+Final deployment evidence: Cloudflare Worker + D1 publication succeeded; owner authentication, hosted question save/reload and recovery at boardroom.digital3x.com passed. Custom-domain DNS and SSL are active. Worker error log query returned no events. The saved-question return-flow check found and fixed a revision bug: unchanged saves preserve the revision, while actual changes invalidate old replies. All 30 offline tests passed after this fix. The generated private Site source commit is `e0a91c134fdcb952086a2b6d1caa042e759509ae`. A clearly labeled fictional question remains in the hosted workspace as acceptance evidence. The real provider report remains in ignored local test data.

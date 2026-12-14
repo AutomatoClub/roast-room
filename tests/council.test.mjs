@@ -147,7 +147,7 @@ test("loopback viewer serves examples and rejects API execution without a key", 
   assert.equal((await fetch(`${base}/api/sessions/missing-session`)).status, 404);
   assert.equal((await fetch(`${base}/.env`)).status, 404);
   const html = await (await fetch(base)).text();
-  assert.ok(html.includes("The Validators"));
+  assert.ok(html.includes("The Boardroom"));
   assert.equal(html.includes("fonts.googleapis.com"), false);
   assert.equal((await fetch(`${base}/brand/fonts/Montserrat-Regular.ttf`)).status, 200);
 });

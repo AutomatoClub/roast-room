@@ -1,4 +1,4 @@
-// The The Validators verdict as a one or two page branded PDF, built in the browser with a
+// The The Boardroom verdict as a one or two page branded PDF, built in the browser with a
 // vendored jsPDF, so the room still needs nothing installed. White page, Montserrat,
 // AIS Dark Blue type, AIS Blue as the accent only (AIS Brand Guidelines v1).
 
@@ -118,7 +118,7 @@ export async function downloadVerdictPdf({ setup, verdict: ev, byKey, id }) {
   doc.setDrawColor(16, 42, 41); doc.setLineWidth(3.2);
   doc.line(M + 7, y + 13, M + 15, y + 23); doc.line(M + 15, y + 23, M + 24, y + 8);
   doc.setFillColor(16, 42, 41); doc.circle(M + 8, y + 7, 1.4, "F"); doc.circle(M + 14, y + 7, 1.4, "F");
-  font(15, "bold", C.ink); doc.text("The Validators", W - M, y + 12, { align: "right" });
+  font(15, "bold", C.ink); doc.text("The Boardroom", W - M, y + 12, { align: "right" });
   font(8.5, "normal", C.mute); doc.text(`Verdict report · ${dateLine(id)}`, W - M, y + 25, { align: "right" });
   y += 40;
   doc.setDrawColor(...C.ink); doc.setLineWidth(1.2); doc.line(M, y, W - M, y);
@@ -223,14 +223,14 @@ export async function downloadVerdictPdf({ setup, verdict: ev, byKey, id }) {
     doc.setPage(p);
     doc.setDrawColor(...C.rule); doc.setLineWidth(0.75); doc.line(M, H - 46, W - M, H - 46);
     font(7.5, "semibold", C.mute);
-    const tag = `The Validators · AutomatoClub · ${p} of ${pages}`;
+    const tag = `The Boardroom · AutomatoClub · ${p} of ${pages}`;
     const tagW = doc.getTextWidth(tag);
     doc.text(tag, W - M, H - 34, { align: "right" });
     font(7.5, "normal", C.mute);
     doc.text(doc.splitTextToSize(v.disclaimer || "AI-simulated perspectives from public work or custom profiles. They do not speak for real people or replace real-world evidence.", CW - tagW - 24), M, H - 34, { lineHeightFactor: 1.35 });
   }
 
-  const name = `The Validators - ${String(setup.title || id || "verdict").replace(/[\\/:*?"<>|]+/g, "").slice(0, 80)}.pdf`;
+  const name = `The Boardroom - ${String(setup.title || id || "verdict").replace(/[\\/:*?"<>|]+/g, "").slice(0, 80)}.pdf`;
   doc.save(name);
   return name;
 }

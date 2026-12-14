@@ -1,5 +1,9 @@
 # Technical requirements
 
+## Current scope — 14 December 2026
+
+The Boardroom is now hosted privately at https://boardroom.digital3x.com. The dated 14 December sections below supersede earlier local-only scope and roundtable decisions. Existing local council execution remains supported. The current online path uses a client-controlled ChatGPT/Claude brief and structured-result handoff, with no API credentials or automatic access to external chats.
+
 Status: implemented; 10 December 2026. Scope: [F-001–F-009](01-Product-Requirements.md).
 
 ## Architecture
@@ -51,3 +55,15 @@ F-013 uses getUserMedia plus AudioWorklet to capture mono audio, encodes canonic
 NFR-013: maximum 180 seconds and 5,760,044 WAV bytes; header/rate/channel/length and silence checks; one concurrent inference; subprocess timeout 180 seconds; bounded output; shell-free arguments; temporary files cleaned on success, error or cancellation. Stop, cancel and hiding/unloading the recording page release microphone tracks. Origin/Host protections apply to audio and recommendation endpoints. Input is transcribed, not translated or silently summarized. No transcript is automatically saved.
 
 F-014 uses local, explainable topic rules plus matching of custom expertise. POST /api/recommendations accepts only a bounded question and returns keys, names, reasons and method. It can miss negation, unusual wording or languages not covered by the rules; ambiguous ideas get a labeled general panel. NFR-014: suggestions never launch a council, save a question or override later manual selections. Preview/testing can use VALIDATORS_DATA_DIR and VALIDATORS_SESSIONS_DIR to isolate user records.
+
+## Boardroom hosted adapter — 14 December 2026
+
+The active product name is The Boardroom; repository slug and local $validators command remain compatible. The local Node viewer stays bound to loopback. `hosted/worker.mjs` provides an independent edge adapter; `hosted/build.mjs` generates a self-contained Worker from public assets and bundled persona notes only. It never includes .local, real sessions, audio or credentials.
+
+NFR-015: Sites supplies authenticated visitor identity; every workspace query and write is scoped by that identity. Hosted POSTs require same-origin JSON, bounded bodies and validated fields. D1 stores questions, custom validators and imported reports; no AI API keys or chat cookies are collected. Owner-private publication is the initial audience.
+
+NFR-016: provider configuration is separate from room rendering. Official desktop schemes open draft composers, never auto-send. HTTPS web links contain no private question text. Portable Markdown contains the selected reference material; users intentionally attach it. No arbitrary callback URL or bearer access link is created. The site cannot monitor the external chat or silently import its answer.
+
+NFR-017: imports bind question ID, revision and exact unique panel; validate bounded text, evidence labels and source IDs/URLs before persistence. Structural checks are not claim verification. Reports remain readable after reload; hosted storage is tested locally with real SQLite and identity isolation. Production D1 and cross-device behavior require deployment verification.
+
+Hosted transcription is explicitly different: capture/encoding stays in the browser, audio is available as a local download, then the user pastes the transcript from a supported chat/dictation app. No hosted audio upload or paid speech API exists. Local Whisper behavior remains available on the Mac.

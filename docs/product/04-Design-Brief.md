@@ -1,5 +1,9 @@
 # Design brief
 
+## Current scope — 14 December 2026
+
+The Boardroom is now hosted privately at https://boardroom.digital3x.com. The dated 14 December sections below supersede earlier local-only scope and roundtable decisions. Existing local council execution remains supported. The current online path uses a client-controlled ChatGPT/Claude brief and structured-result handoff, with no API credentials or automatic access to external chats.
+
 Status: The Validators brand and workspace added; 10 December 2026.
 
 ## Direction
@@ -38,3 +42,11 @@ S-005 adds a labeled research selector, independent of the debate mode, with an 
 Use the existing dark surface, mint actions and native accessible dialog. Show an explicit start button, microphone permission state, a conspicuous elapsed-time counter and Stop and transcribe. The status distinguishes recording from local transcription, and confirms that the microphone is off during processing. Provide Cancel and keyboard Escape. The review textarea uses automatic text direction for multilingual input, explains possible recognition errors and gives an explicit Use transcript action. Keep model/setup details in the README; show concise setup guidance only when unavailable.
 
 F-014 extends the existing validator picker with Suggest validators and a compact reasons panel. Describe these as topic-based suggestions, without confidence percentages or claims of optimal matching. Keep all existing selection controls available.
+
+## Directors’ room — supersedes roundtable direction, 14 December 2026
+
+The Boardroom uses an elongated walnut conference table viewed from the near end, with a far head seat and balanced side seats. Cool daylight and an open window with a layered city silhouette contrast with charcoal chairs. Reuse existing licensed persona portraits. The full reading area lives outside the perspective scene.
+
+The status strip names phase, research coverage, current speaker/challenge and next action. Completed local councils no longer force a verdict overlay; the user opens it. Imported reports are clearly labeled imported, not live. Mobile turns seats into a three-column grid with full names and retains the reading panel below. One-to-nine seats are supported. Motion respects reduced-motion preference.
+
+S-008 gives three sequential actions: download brief, open chosen chat, import result. Desktop and web are separate explicit controls. No API billing controls are introduced. The visible brand is The Boardroom; internal validator/profile identifiers remain stable.

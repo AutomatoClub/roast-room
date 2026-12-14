@@ -43,6 +43,8 @@ test('question panels remain separate across edits and invalid panels cannot be 
   const catalog = loadRoster();
   const a = saveQuestion({ ...question('Leadership decision', ['sinek', 'buffett']), researchMode: 'deep' }, catalog);
   const b = saveQuestion(question('Marketing decision', ['garyvee', 'hormozi']), catalog);
+  assert.equal(saveQuestion(a, catalog).updatedAt, a.updatedAt, 'unchanged save preserves the exported brief revision');
+  assert.notEqual(saveQuestion({ ...a, title: 'Changed decision' }, catalog).updatedAt, a.updatedAt);
   saveQuestion({ ...a, seats: ['sinek'], title: 'Leadership revised' }, catalog);
   assert.deepEqual(listQuestions().find(q => q.id === b.id).seats, ['garyvee', 'hormozi']);
   assert.deepEqual(resolveQuestion(a.id).question.seats, ['sinek']);

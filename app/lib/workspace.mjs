@@ -1,3 +1,4 @@
+import { questionRevision } from '../public/handoff-contract.js';
 import { RESEARCH_MODES } from "./research.mjs";
 import fs from 'node:fs';
 import path from 'node:path';
@@ -66,6 +67,7 @@ export function saveQuestion(input, catalog) {
     mode: input.mode, researchMode: input.researchMode ?? 'focused', seats: validateSeats(input.seats, catalog),
     createdAt: existing?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString(),
   };
+  q.updatedAt = questionRevision(existing, q);
   write('questions', existing ? records.map(x => x.id === q.id ? q : x) : [...records, q]);
   return q;
 }
