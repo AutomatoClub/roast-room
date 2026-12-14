@@ -15,3 +15,17 @@ test('hosted SQL schema and adapter persist through an actual SQLite reopen',asy
  const adapter=()=>({prepare(sql){return {bind(...args){const stmt=db.prepare(sql);return {async all(){return {results:stmt.all(...args)};},async first(){return stmt.get(...args)||null;},async run(){stmt.run(...args);return {success:true};}};}};}});
  try{const input={...q};delete input.id;assert.equal((await call(adapter(),'alice','/api/questions',input)).status,200);db.close();db=new DatabaseSync(file);assert.equal((await (await call(adapter(),'alice','/api/questions')).json()).questions.length,1);assert.equal((await (await call(adapter(),'bob','/api/questions')).json()).questions.length,0);}finally{db.close();fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+
+test('deployable Worker bundle saves and reopens an unchanged question', async () => {
+ const fs=await import('node:fs');const os=await import('node:os');const path=await import('node:path');const {execFileSync}=await import('node:child_process');const {fileURLToPath,pathToFileURL}=await import('node:url');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'boardroom-bundle-'));
+ try {
+  execFileSync(process.execPath,[fileURLToPath(new URL('../hosted/build.mjs',import.meta.url)),dir]);
+  const worker=(await import(pathToFileURL(path.join(dir,'dist/server/index.js')).href)).default;
+  const db=memoryDB();const input={...q};delete input.id;
+  const request=body=>new Request('https://test.site/api/questions',{method:'POST',headers:{origin:'https://test.site','content-type':'application/json','oai-authenticated-user-id':'alice'},body:JSON.stringify(body)});
+  const response=await worker.fetch(request(input),{DB:db});assert.equal(response.status,200);const saved=await response.json();
+  const reopened=await worker.fetch(request(saved.question),{DB:db});assert.equal(reopened.status,200);assert.equal((await reopened.json()).question.updatedAt,saved.question.updatedAt);
+ } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});

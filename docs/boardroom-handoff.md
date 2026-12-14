@@ -30,17 +30,17 @@ On this Mac, Whisper.cpp provides automatic transcription. In the hosted version
 
 The deployed Cloudflare Worker and D1 database run independently of the Mac. Sites handles account authentication and access policy; the application scopes questions, custom profiles and imported reports to the authenticated visitor ID. Recordings stay on the recording device; only reviewed transcript text is saved with a question. Brief attachments and the external conversation are handled by the selected chat provider. The Boardroom does not collect ChatGPT/Claude passwords, cookies or API keys. Provider research is a separate capability from model access and may be unavailable on a given plan.
 
-The generated hosting source contains app code, bundled public persona notes and portrait assets. Existing local questions, recordings and credentials were excluded. The deployed source commit is `e0a91c134fdcb952086a2b6d1caa042e759509ae`. DNS and HTTPS are active.
+The generated hosting source contains app code, bundled public persona notes and portrait assets. Existing local questions, recordings and credentials were excluded. The deployed source commit is `4f6cc9de9c5d195e4f5f8327c0af1cad2274e392`. DNS and HTTPS are active.
 
 ## Acceptance evidence
 
-- 30 offline tests passed, including contract rejection cases, local HTTP protections, preserved research/voice/profile workflows, hosted per-user SQL filtering and real SQLite persistence after reopen.
+- 31 offline tests passed, including contract rejection cases, local HTTP protections, preserved research/voice/profile workflows, hosted per-user SQL filtering and real SQLite persistence after reopen.
 - Browser walkthrough: exact one-person brief downloaded; 1, 5 and 9 seats rendered; 390px view had no page overflow; keyboard opened the persona card; synthetic JSON imported and remained available after reload.
 - The first import fixture was synthetic and visibly labeled. A subsequent real ChatGPT subscription run used the downloaded 37 KB fictional reading-club brief, returned the correct Sinek panel and question revision, and imported successfully into the isolated local room. Its actual answer remained readable after reload and reopening Chat results. This proves the manual web-chat round trip; it does not evaluate recommendation quality or live research.
 - External protocol launch was blocked by the browser automation security policy; no workaround was used. Desktop launch remains unverified. The web fallback and real ChatGPT response/import were verified separately; Claude response/import and external research quality were not tested.
 - Production browser check: unauthenticated access showed the login gate; owner sign-in succeeded; a clearly labeled fictional question persisted after reload and was recovered at the custom domain. No production errors were exposed during that flow.
 - Recovery regression fixed: saving/reopening an unchanged question preserves its brief revision; changing question content, panel, mode or research depth invalidates an older response. Both local and hosted adapters have regression checks.
-- Hosted download-event automation timed out; local Markdown download and actual upload into ChatGPT succeeded. A normal-user hosted download should be checked.
+- Hosted download-event waiting stalled in the automation tool. A later direct click downloaded the real 37,557-byte hosted Markdown file successfully. A clearly labeled synthetic report was then imported into production D1 and recovered through Chat results after reload. The hosted question revision remained unchanged after reopening.
 - No independent participant usability test or second physical device test has been performed.
 
 ## Short participant test (not yet run)
